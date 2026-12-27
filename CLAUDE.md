@@ -55,6 +55,32 @@ Run such a suite from the repository root. `--no-publish` keeps the report off c
 claude plugin eval . --eval-dir plugins/<plugin-name>/evals --no-publish
 ```
 
+## Catalog site
+
+`site/` builds the catalog website from `marketplace.json` and `plugins/`. The format of the author's data and everything that stops the build are in README.md, "Show a plugin in the catalog".
+
+- A new skill, agent, command, hook or MCP server gets `descriptionUk` and `keywordsUk` in `metadata.catalog.components` of `plugin.json`. A new plugin gets them in `metadata.catalog`, with `examples`.
+- After renaming or removing a component, change its key in `components`: a key that matches nothing stops the build.
+- `category` and `tags` go to the marketplace entry, `dependencies` only to `plugin.json`.
+- Images in a plugin's `README.md` are files of that plugin: no images from other sites, no badges.
+- The build never runs code of the plugins, and their texts are untrusted. Only `Readme.astro` inserts HTML, after cleaning.
+- Every text of the interface is in both `site/src/i18n/uk.json` and `en.json`.
+
+Run in `site/` with Node.js 24 (`site/.nvmrc`):
+
+```bash
+npm ci
+npm run dev            # http://localhost:4321/sidor-ai-marketplace/uk/
+npm run build          # the real plugins
+npm run lint
+npm run typecheck
+npm run test:coverage
+npm run test:e2e       # test catalogs; needs `npx playwright install chromium`
+npm run test:perf      # size budgets and Lighthouse with 500 artifacts
+```
+
+After a change in `plugins/` or `marketplace.json`, run `npm run build`. After a change in `site/`, run all of them except `dev`.
+
 ## Specifications and plans
 
 Save every working document to `docs/temp/`: specifications as `SPEC-<topic>.md`, plans as `PLAN-<topic>.md`, task lists as `TODO-<topic>.md`. This overrides the default locations of skills and commands, such as `spec/` or `tasks/`.
