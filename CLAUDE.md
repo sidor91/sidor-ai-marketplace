@@ -28,6 +28,12 @@ Only `plugin.json` goes inside the plugin's `.claude-plugin/`.
 - Keep `SKILL.md` under 500 lines; move reference material into files next to it.
 - No secrets, no Git LFS.
 
+## Specifications and plans
+
+Save every working document to `docs/temp/`: specifications as `SPEC-<topic>.md`, plans as `PLAN-<topic>.md`, task lists as `TODO-<topic>.md`. This overrides the default locations of skills and commands, such as `spec/` or `tasks/`.
+
+`docs/temp/` is git-ignored: keep it that way and do not link to it from tracked files.
+
 ## Before committing
 
 ```bash
