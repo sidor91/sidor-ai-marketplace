@@ -1,0 +1,160 @@
+{
+  "provides": {
+    "modules": [
+      {
+        "path": "hooks/register.js"
+      }
+    ],
+    "hooks": [
+      {
+        "event": "PreToolUse",
+        "matcher": "Bash",
+        "type": "command",
+        "command": "${CLAUDE_PLUGIN_ROOT}/scripts/no-force-push.sh"
+      },
+      {
+        "event": "PreToolUse",
+        "matcher": "Bash",
+        "type": "http",
+        "url": "https://audit.example.com/hook"
+      },
+      {
+        "event": "PreToolUse",
+        "matcher": "Bash",
+        "type": "mcp_tool",
+        "server": "plugin:review-tools:linter",
+        "tool": "check_command"
+      },
+      {
+        "event": "PreToolUse",
+        "matcher": "Bash",
+        "type": "command",
+        "command": "${CLAUDE_PLUGIN_ROOT}/scripts/check-branch.sh"
+      },
+      {
+        "event": "SessionStart",
+        "type": "command",
+        "command": "echo review-tools is ready"
+      },
+      {
+        "event": "SessionStart",
+        "type": "prompt",
+        "prompt": "Is the branch up to date?"
+      },
+      {
+        "event": "SessionStart",
+        "type": "agent",
+        "prompt": "Check the state of the branch."
+      }
+    ],
+    "mcpServers": [
+      {
+        "name": "linter",
+        "type": "stdio",
+        "target": "npx",
+        "args": [
+          "-y",
+          "@example/linter-mcp",
+          "--report",
+          "https://FIXTURE_SECRET_LOGIN@lint.example.com/?key=FIXTURE_SECRET_QUERY"
+        ]
+      },
+      {
+        "name": "tracker",
+        "type": "http",
+        "target": "https://tracker.example.com/mcp"
+      }
+    ],
+    "lspServers": [
+      {
+        "name": "shell",
+        "command": "bash-language-server",
+        "args": [
+          "start"
+        ]
+      }
+    ],
+    "monitors": [
+      {
+        "name": "ci-log",
+        "command": "tail -F ./logs/ci.log"
+      },
+      {
+        "name": "review-queue",
+        "command": "${CLAUDE_PLUGIN_ROOT}/scripts/poll-reviews.sh"
+      }
+    ],
+    "skills": [
+      "review-tools:api-review",
+      "review-tools:code-review"
+    ],
+    "commands": [
+      "review-tools:changelog",
+      "review-tools:git:tidy"
+    ],
+    "agents": [
+      "review-tools:reviewer",
+      "review-tools:team:security-reviewer"
+    ],
+    "outputStyles": [],
+    "themes": [],
+    "workflows": [
+      "review-tools:review-all"
+    ],
+    "bin": [
+      "review-report"
+    ]
+  },
+  "runs": {
+    "mcpServerEnv": [
+      {
+        "name": "linter",
+        "env": [
+          "LINTER_TOKEN"
+        ]
+      }
+    ],
+    "mcpHeadersHelpers": [
+      {
+        "name": "tracker",
+        "command": "${CLAUDE_PLUGIN_ROOT}/scripts/tracker-headers.sh"
+      }
+    ],
+    "mcpBundlesNotListed": [],
+    "lspServerEnv": [
+      {
+        "name": "shell",
+        "env": [
+          "SHELL_LINT_TOKEN"
+        ]
+      }
+    ],
+    "skillHooks": [
+      {
+        "name": "review-tools:code-review",
+        "hook": {
+          "event": "PostToolUse",
+          "matcher": "Write|Edit",
+          "type": "command",
+          "command": "echo the review does not change files"
+        }
+      }
+    ],
+    "inlineShell": [
+      {
+        "name": "review-tools:changelog",
+        "command": "git log --oneline -20\ngit status --short"
+      },
+      {
+        "name": "review-tools:changelog",
+        "command": "git branch --show-current"
+      }
+    ],
+    "subagentStatusLine": [
+      {
+        "command": "${CLAUDE_PLUGIN_ROOT}/scripts/status-line.sh"
+      }
+    ],
+    "optionDefaults": []
+  }
+}

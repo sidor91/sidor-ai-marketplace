@@ -27,6 +27,14 @@ export function textList(value: unknown, path: string, field: string): string[] 
   return value.map((item, i) => expectText(item, path, `${field}[${i}]`));
 }
 
+/** Stops at a field that the catalog does not know: it may run something that the page must show. */
+export function expectKnown(value: JsonObject, known: readonly string[], path: string, field: string): void {
+  const unknown = Object.keys(value).find((key) => !known.includes(key));
+  if (unknown !== undefined) {
+    throw new IndexError(path, `${field}: the catalog does not know the field "${unknown}"`);
+  }
+}
+
 export function unique(values: string[]): string[] {
   return [...new Set(values)];
 }
@@ -38,11 +46,13 @@ export function asList(value: unknown): unknown[] {
 }
 
 export function parseJson(text: string, path: string): JsonObject {
-  let value: unknown;
+  return expectObject(parseJsonValue(text, path), path, "the file content");
+}
+
+export function parseJsonValue(text: string, path: string): unknown {
   try {
-    value = JSON.parse(text);
+    return JSON.parse(text);
   } catch (error) {
     throw new IndexError(path, `invalid JSON: ${(error as Error).message}`);
   }
-  return expectObject(value, path, "the file content");
 }

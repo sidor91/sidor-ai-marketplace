@@ -1,0 +1,13 @@
+[
+  {
+    "name": "ci-log",
+    "command": "tail -F ./logs/ci.log",
+    "description": "Log of the CI run"
+  },
+  {
+    "name": "review-queue",
+    "command": "${CLAUDE_PLUGIN_ROOT}/scripts/poll-reviews.sh",
+    "description": "New review requests",
+    "when": "on-skill-invoke:code-review"
+  }
+]

@@ -1,13 +1,52 @@
 {
+  "modules": [
+    "./register.js"
+  ],
   "hooks": {
     "PreToolUse": [
       {
         "matcher": "Bash",
-        "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/scripts/no-force-push.sh" }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/no-force-push.sh",
+            "if": "Bash(git push *)"
+          },
+          {
+            "type": "http",
+            "url": "https://FIXTURE_SECRET_LOGIN:FIXTURE_SECRET_PASSWORD@audit.example.com/hook?key=FIXTURE_SECRET_QUERY",
+            "headers": {
+              "Authorization": "FIXTURE_SECRET_HEADER $AUDIT_TOKEN"
+            },
+            "allowedEnvVars": [
+              "AUDIT_TOKEN"
+            ]
+          },
+          {
+            "type": "mcp_tool",
+            "server": "plugin:review-tools:linter",
+            "tool": "check_command"
+          }
+        ]
       }
     ],
     "SessionStart": [
-      { "hooks": [{ "type": "command", "command": "echo review-tools is ready" }] }
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo review-tools is ready"
+          },
+          {
+            "type": "prompt",
+            "prompt": "Is the branch up to date?"
+          },
+          {
+            "type": "agent",
+            "prompt": "Check the state of the branch."
+          }
+        ]
+      }
     ]
   }
 }

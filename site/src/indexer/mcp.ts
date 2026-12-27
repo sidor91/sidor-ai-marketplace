@@ -1,4 +1,4 @@
-import { createArtifact, type PluginContext } from "./components.ts";
+import { createArtifact, type PluginContext, type PluginSource } from "./components.ts";
 import { commandLine } from "./hooks.ts";
 import { pluginPath } from "./source.ts";
 import { IndexError, type Artifact, type JsonObject } from "./types.ts";
@@ -26,7 +26,7 @@ export function readMcp(plugin: PluginContext): Artifact[] {
 }
 
 /** Merges .mcp.json with `mcpServers` of plugin.json; a later server replaces an earlier namesake. */
-export function readMcpServers(plugin: PluginContext): McpServer[] {
+export function readMcpServers(plugin: PluginSource): McpServer[] {
   const { tree, manifest, manifestPath } = plugin;
   const servers = new Map<string, McpServer>();
   const add = (map: JsonObject, path: string): void => {

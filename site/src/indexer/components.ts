@@ -1,22 +1,56 @@
 import { posix } from "node:path";
 import { parseMarkdown, type MarkdownFile } from "./frontmatter.ts";
 import { toPlainText } from "./plain-text.ts";
-import { filesUnder, pluginPath, type PluginTree, type SourceFile } from "./source.ts";
+import { withoutSecrets } from "./secrets.ts";
+import { filesUnder, openPlugin, pluginPath, type PluginTree, type SourceFile } from "./source.ts";
 import { IndexError, type Artifact, type ArtifactType, type JsonObject } from "./types.ts";
-import { asList, expectObject, expectText, isObject, optionalText } from "./values.ts";
+import { asList, expectObject, expectText, isObject, optionalText, parseJson } from "./values.ts";
 
-/** What every component of a plugin inherits from it. */
-export interface PluginContext {
+const MANIFEST = ".claude-plugin/plugin.json";
+
+/** The files of a plugin stored in this repository. */
+export interface PluginSource {
   name: string;
-  category?: string;
-  tags: string[];
   tree: PluginTree;
   /** Parsed plugin.json and its path in the repository. */
   manifest: JsonObject;
   manifestPath: string;
 }
 
+/** What every component of a plugin inherits from it. */
+export interface PluginContext extends PluginSource {
+  category?: string;
+  tags: string[];
+}
+
+/** A skill, a command or an agent. */
+export interface MarkdownComponent {
+  type: "skill" | "command" | "agent";
+  slug: string;
+  name: string;
+  file: MarkdownFile;
+  /** `allowedTools` of a command that is declared in plugin.json. */
+  allowedTools?: unknown;
+}
+
+export function readPluginSource(root: string, name: string, dir: string): PluginSource {
+  const tree = openPlugin(root, dir);
+  const { path: manifestPath, text } = tree.read(MANIFEST);
+  return { name, tree, manifest: parseJson(text, manifestPath), manifestPath };
+}
+
 export function readComponents(plugin: PluginContext): Artifact[] {
+  return readMarkdownComponents(plugin).map(({ type, slug, name, file }) =>
+    createArtifact(plugin, type, slug, {
+      name,
+      description: { en: expectText(file.data.description, file.path, "description") },
+      body: withoutSecrets(toPlainText(file.content)),
+      path: file.path,
+    }),
+  );
+}
+
+export function readMarkdownComponents(plugin: PluginSource): MarkdownComponent[] {
   return [...readSkills(plugin), ...readCommands(plugin), ...readAgents(plugin)];
 }
 
@@ -37,7 +71,7 @@ export function createArtifact(
   };
 }
 
-function readSkills(plugin: PluginContext): Artifact[] {
+function readSkills(plugin: PluginSource): MarkdownComponent[] {
   const { tree, manifest, manifestPath } = plugin;
   const custom = asList(manifest.skills).map((v) => pluginPath(v, manifestPath, "skills"));
   const files = new Set<string>();
@@ -58,7 +92,7 @@ function readSkills(plugin: PluginContext): Artifact[] {
   return [...files].sort().map((file) => {
     const slug = file === "SKILL.md" ? plugin.name : posix.basename(posix.dirname(file));
     const markdown = parseMarkdown(tree.read(file));
-    return fromMarkdown(plugin, "skill", slug, markdown, markdown.data.name ?? slug);
+    return fromMarkdown("skill", slug, markdown, markdown.data.name ?? slug);
   });
 }
 
@@ -66,7 +100,7 @@ function isSkillIn(file: string, dir: string): boolean {
   return posix.basename(file) === "SKILL.md" && posix.dirname(posix.dirname(file)) === dir;
 }
 
-function readAgents(plugin: PluginContext): Artifact[] {
+function readAgents(plugin: PluginSource): MarkdownComponent[] {
   const { tree, manifest, manifestPath } = plugin;
   const listed = manifest.agents === undefined ? undefined : asList(manifest.agents);
   const files =
@@ -81,11 +115,11 @@ function readAgents(plugin: PluginContext): Artifact[] {
   return files.map(({ file, slug }) => {
     const markdown = parseMarkdown(tree.read(file));
     const own = expectText(markdown.data.name ?? posix.basename(slug), markdown.path, "name");
-    return fromMarkdown(plugin, "agent", slug, markdown, scoped(slug, own));
+    return fromMarkdown("agent", slug, markdown, scoped(slug, own));
   });
 }
 
-function readCommands(plugin: PluginContext): Artifact[] {
+function readCommands(plugin: PluginSource): MarkdownComponent[] {
   const { tree, manifest, manifestPath } = plugin;
   if (isObject(manifest.commands)) return readCommandMap(plugin, manifest.commands);
 
@@ -102,13 +136,13 @@ function readCommands(plugin: PluginContext): Artifact[] {
     }
     return files.map((file) => {
       const slug = single ? posix.basename(file, ".md") : slugIn(root, file);
-      return fromMarkdown(plugin, "command", slug, parseMarkdown(tree.read(file)), slug.replaceAll("/", ":"));
+      return fromMarkdown("command", slug, parseMarkdown(tree.read(file)), slug.replaceAll("/", ":"));
     });
   });
 }
 
 /** `commands` as a map from a command name to its file or inline content. */
-function readCommandMap(plugin: PluginContext, commands: JsonObject): Artifact[] {
+function readCommandMap(plugin: PluginSource, commands: JsonObject): MarkdownComponent[] {
   const { tree, manifestPath } = plugin;
   return Object.entries(commands).map(([name, value]) => {
     const field = `commands.${name}`;
@@ -123,23 +157,17 @@ function readCommandMap(plugin: PluginContext, commands: JsonObject): Artifact[]
     const markdown = parseMarkdown(file);
     const description = optionalText(entry.description, manifestPath, `${field}.description`);
     if (description !== undefined) markdown.data = { ...markdown.data, description };
-    return fromMarkdown(plugin, "command", name, markdown, name);
+    return { ...fromMarkdown("command", name, markdown, name), allowedTools: entry.allowedTools };
   });
 }
 
 function fromMarkdown(
-  plugin: PluginContext,
-  type: ArtifactType,
+  type: MarkdownComponent["type"],
   slug: string,
   file: MarkdownFile,
   name: unknown,
-): Artifact {
-  return createArtifact(plugin, type, slug, {
-    name: expectText(name, file.path, "name"),
-    description: { en: expectText(file.data.description, file.path, "description") },
-    body: toPlainText(file.content),
-    path: file.path,
-  });
+): MarkdownComponent {
+  return { type, slug, name: expectText(name, file.path, "name"), file };
 }
 
 function slugIn(root: string, file: string): string {

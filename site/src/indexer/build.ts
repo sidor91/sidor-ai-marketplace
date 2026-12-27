@@ -1,15 +1,13 @@
 import { applyCatalogMetadata } from "./catalog-metadata.ts";
-import { readComponents, type PluginContext } from "./components.ts";
+import { readComponents, readPluginSource, type PluginContext } from "./components.ts";
 import { readHooks } from "./hooks.ts";
 import { MARKETPLACE_PATH, readMarketplace, type PluginEntry } from "./marketplace.ts";
 import { readMcp } from "./mcp.ts";
 import { toPlainText } from "./plain-text.ts";
 import type { History } from "./revision.ts";
-import { openPlugin } from "./source.ts";
 import { type Artifact, type CatalogIndex, IndexError, type JsonObject } from "./types.ts";
-import { expectText, optionalText, parseJson, textList, unique } from "./values.ts";
+import { expectText, optionalText, textList, unique } from "./values.ts";
 
-const MANIFEST = ".claude-plugin/plugin.json";
 /** The same rule as in scripts/check-plugins.mjs. */
 const SEMVER = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$/;
 
@@ -40,9 +38,8 @@ export function buildIndex({ root, repo, history }: BuildOptions): CatalogIndex 
 }
 
 function readPlugin(root: string, entry: PluginEntry, dir: string, history: History): Artifact[] {
-  const tree = openPlugin(root, dir);
-  const { path: manifestPath, text } = tree.read(MANIFEST);
-  const manifest = parseJson(text, manifestPath);
+  const source = readPluginSource(root, entry.name, dir);
+  const { tree, manifest, manifestPath } = source;
   if (manifest.name !== entry.name) {
     throw new IndexError(manifestPath, `name must be "${entry.name}", as in ${MARKETPLACE_PATH}`);
   }
@@ -54,14 +51,7 @@ function readPlugin(root: string, entry: PluginEntry, dir: string, history: Hist
     revision: history.revisionOf(dir),
     body: tree.files.has("README.md") ? toPlainText(tree.read("README.md").text) : "",
   };
-  const context: PluginContext = {
-    name: plugin.name,
-    category: plugin.category,
-    tags: plugin.tags,
-    tree,
-    manifest,
-    manifestPath,
-  };
+  const context: PluginContext = { ...source, category: plugin.category, tags: plugin.tags };
   const components = [...readComponents(context), ...readHooks(context), ...readMcp(context)];
   return applyCatalogMetadata(plugin, components, manifest, manifestPath);
 }

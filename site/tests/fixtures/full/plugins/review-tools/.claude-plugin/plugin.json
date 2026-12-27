@@ -2,36 +2,77 @@
   "name": "review-tools",
   "version": "1.2.0",
   "description": "This text is overridden by the marketplace entry",
-  "author": { "name": "Fixture Author" },
+  "author": {
+    "name": "Fixture Author"
+  },
   "license": "MIT",
-  "keywords": ["quality", "review"],
-  "skills": ["./extra/skills/"],
+  "keywords": [
+    "quality",
+    "review"
+  ],
+  "skills": [
+    "./extra/skills/"
+  ],
   "hooks": {
     "PreToolUse": [
       {
         "matcher": "Bash",
-        "hooks": [{ "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/scripts/check-branch.sh" }]
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/check-branch.sh"
+          }
+        ]
       }
     ]
   },
   "mcpServers": {
     "tracker": {
       "type": "http",
-      "url": "https://tracker.example.com/mcp",
-      "headers": { "Authorization": "FIXTURE_SECRET_HEADER" }
+      "url": "https://FIXTURE_SECRET_LOGIN:FIXTURE_SECRET_PASSWORD@tracker.example.com/mcp?key=FIXTURE_SECRET_QUERY",
+      "headers": {
+        "Authorization": "FIXTURE_SECRET_HEADER"
+      },
+      "headersHelper": "${CLAUDE_PLUGIN_ROOT}/scripts/tracker-headers.sh"
+    }
+  },
+  "lspServers": {
+    "shell": {
+      "command": "bash-language-server",
+      "args": [
+        "start"
+      ],
+      "env": {
+        "SHELL_LINT_TOKEN": "FIXTURE_SECRET_LSP"
+      },
+      "extensionToLanguage": {
+        ".sh": "shellscript"
+      }
     }
   },
   "metadata": {
     "catalog": {
       "descriptionUk": "Скіли та агенти для рев'ю коду",
-      "keywordsUk": ["рев'ю", "перевірка коду"],
-      "examples": [{ "uk": "Зроби рев'ю моїх змін", "en": "Review my changes" }],
+      "keywordsUk": [
+        "рев'ю",
+        "перевірка коду"
+      ],
+      "examples": [
+        {
+          "uk": "Зроби рев'ю моїх змін",
+          "en": "Review my changes"
+        }
+      ],
       "components": {
         "skills/code-review": {
           "descriptionUk": "Перевіряє зміни перед мержем",
-          "keywordsUk": ["рев'ю"]
+          "keywordsUk": [
+            "рев'ю"
+          ]
         },
-        "mcp/tracker": { "descriptionUk": "Доступ до задач у трекері" }
+        "mcp/tracker": {
+          "descriptionUk": "Доступ до задач у трекері"
+        }
       }
     }
   }

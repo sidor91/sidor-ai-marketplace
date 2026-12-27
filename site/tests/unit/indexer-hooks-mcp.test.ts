@@ -16,6 +16,12 @@ describe("hooks", () => {
     expect(find(root, "demo/hook/Stop").path).toBe("plugins/demo/.claude-plugin/plugin.json");
   });
 
+  it("hides the secrets in the arguments of a command", () => {
+    const command = "npx mcp-remote https://user:SECRET@x.example.com/a?key=SECRET";
+    const root = makePlugin({ hooks: { Stop: [run(command)] } });
+    expect(find(root, "demo/hook/Stop").body).toBe("Stop npx mcp-remote https://…:…@x.example.com/a?key=…");
+  });
+
   it("numbers hooks with the same event and matcher", () => {
     const root = makePlugin({
       hooks: { PreToolUse: [run("a", "Write|Edit"), run("b", "Write|Edit"), run("c", "*"), run("d", "")] },
@@ -54,13 +60,15 @@ describe("hooks", () => {
     ["a wrapped inline object", { hooks: { hooks: { Stop: [] } } }, {}, /hooks\.hooks must be a list/],
     ["a file without hooks", {}, { "hooks/hooks.json": { Stop: [] } }, /hooks\/hooks\.json: hooks must be an object/],
     ["a group without handlers", { hooks: { Stop: [{}] } }, {}, /hooks\.Stop\[0\]\.hooks must be a list/],
+    ["a missing module", {}, { "hooks/hooks.json": { modules: ["../../a.js"] } }, /"\.\.\/\.\.\/a\.js" is not a file of the plugin/],
+    ["an unknown part of the file", {}, { "hooks/hooks.json": { hooks: {}, extra: [] } }, /hooks\.json: .*does not know the field "extra"/],
     ["a missing file", { hooks: "./none.json" }, {}, /none\.json: file not found/],
   ])("rejects %s", (_, manifest, files, message) => {
     expect(() => index(makePlugin(manifest, files))).toThrow(message);
   });
 
   it("accepts a file that has only modules", () => {
-    const root = makePlugin({}, { "hooks/hooks.json": { modules: ["./a.js"] } });
+    const root = makePlugin({}, { "hooks/hooks.json": { modules: ["./a.js"] }, "hooks/a.js": "" });
     expect(idsOf(root, "hook")).toEqual([]);
   });
 });
