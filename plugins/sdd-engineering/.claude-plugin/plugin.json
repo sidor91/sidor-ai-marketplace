@@ -1,13 +1,13 @@
 {
   "name": "sdd-engineering",
-  "version": "0.2.0",
-  "description": "Spec Driven Development: agents that write a spec and a plan, implement it test-first and verify it, and a skill that runs an approved plan",
+  "version": "1.1.0",
+  "description": "Spec Driven Development: agents that write a spec and a plan, implement it test-first and verify it, a skill that runs an approved plan, and a skill that reviews the run",
   "author": {
     "name": "Serhii Sydorenko"
   },
   "repository": "https://github.com/sidor91/sidor-ai-marketplace",
   "license": "MIT",
-  "keywords": ["spec-driven-development", "specification", "planning", "tdd", "review", "agent"],
+  "keywords": ["spec-driven-development", "specification", "planning", "tdd", "review", "retrospective", "agent"],
   "dependencies": [
     { "name": "engineering-paved-path", "version": "^1.0.0" },
     { "name": "research-tools", "version": "^1.0.0" },
@@ -15,7 +15,7 @@
   ],
   "metadata": {
     "catalog": {
-      "descriptionUk": "Розробка за специфікацією: агенти пишуть специфікацію й план, реалізують його через тести та перевіряють, а скіл запускає затверджений план",
+      "descriptionUk": "Розробка за специфікацією: агенти пишуть специфікацію й план, реалізують його через тести та перевіряють, один скіл запускає затверджений план, інший розбирає цей запуск",
       "keywordsUk": ["специфікація", "розробка за специфікацією", "планування", "план реалізації", "вимоги", "процес розробки", "від ідеї до коду"],
       "examples": [
         { "uk": "Напиши специфікацію для експорту замовлень у CSV", "en": "Write a spec for exporting orders to CSV" },
@@ -41,6 +41,10 @@
         "skills/run-plan": {
           "descriptionUk": "Виконує затверджений план: окремий агент на кожну задачу, рев'ю архітектури, перевірка плану, виправлення та звіт. Не робить комітів і push",
           "keywordsUk": ["запустити план", "виконати план", "реалізація плану", "паралельні агенти", "кілька агентів", "автоматична реалізація"]
+        },
+        "skills/workflow-retro": {
+          "descriptionUk": "Розбирає завершений запуск run-plan: вартість, порядок агентів, труднощі, повтори й пропуски. Записує підсумок і пропонує покращення, з яких ви вибираєте",
+          "keywordsUk": ["ретроспектива", "ретро", "аналіз запуску", "вартість запуску", "скільки витрачено токенів", "покращити процес", "підсумки роботи агентів"]
         },
         "hooks/PreToolUse-Write-Edit-NotebookEdit-Bash": {
           "descriptionUk": "Обмежує, куди можуть писати spec-creator та implementation-planner і які команди Bash доступні планувальнику. Інших не зачіпає",

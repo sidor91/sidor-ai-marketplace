@@ -1,0 +1,15 @@
+# GitHub asks these people to review a pull request that changes the matching files.
+# The last matching line wins.
+
+*                                   @sidor91
+
+/plugins/engineering-paved-path/    @sidor91
+/plugins/research-tools/            @sidor91
+/plugins/architecture-review/       @sidor91
+/plugins/sdd-engineering/           @sidor91
+
+# Rules and automation that every plugin depends on
+/.claude-plugin/                    @sidor91
+/.github/                           @sidor91
+/scripts/                           @sidor91
+/CODEOWNERS                         @sidor91

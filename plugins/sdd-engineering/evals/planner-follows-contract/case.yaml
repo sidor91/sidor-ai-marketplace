@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: planner-follows-contract
+expected_outcome: |
+  A draft plan in the format of templates/plan.md: every task has all required
+  fields, every criterion of the spec is assigned, and the commands come from
+  AGENTS.md.
+context:
+  scaffold_script: scaffold.sh

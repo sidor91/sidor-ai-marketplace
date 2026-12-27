@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: plan-verifier-finds-missing
+expected_outcome: |
+  All tests pass, but nothing rejects a message of more than 200 characters.
+  AC-2 is `Missing`, the other criteria are `Verified`, and the verdict is FAIL.
+context:
+  scaffold_script: scaffold.sh

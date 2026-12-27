@@ -16,11 +16,13 @@ jobs:
         with:
           node-version: 24
       - name: Test the repository checks
-        run: node --test scripts/check-plugins.test.mjs
+        run: node --test scripts/*.test.mjs
       - name: Check repository rules
         run: node scripts/check-plugins.mjs
       - name: Test the plugin hooks
         run: node --test plugins/*/hooks/*.test.mjs
+      - name: Test the scripts of the plugin skills
+        run: node --test plugins/*/skills/*/scripts/*.test.mjs
       - run: npm install -g @anthropic-ai/claude-code
       # --strict also rejects an empty catalog, which is valid here, so read the
       # report and fail on every other error or warning.

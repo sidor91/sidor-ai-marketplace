@@ -57,7 +57,7 @@ claude plugin eval . --eval-dir plugins/<plugin-name>/evals --no-publish
 
 ## Catalog site
 
-`site/` builds the catalog website from `marketplace.json` and `plugins/`. The format of the author's data and everything that stops the build are in README.md, "Show a plugin in the catalog".
+`site/` builds the catalog website from `marketplace.json` and `plugins/`. The format of the author's data and everything that stops the build are in CONTRIBUTING.md, "Show a plugin in the catalog".
 
 - A new skill, agent, command, hook or MCP server gets `descriptionUk` and `keywordsUk` in `metadata.catalog.components` of `plugin.json`. A new plugin gets them in `metadata.catalog`, with `examples`.
 - After renaming or removing a component, change its key in `components`: a key that matches nothing stops the build.
