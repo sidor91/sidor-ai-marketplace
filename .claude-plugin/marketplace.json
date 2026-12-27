@@ -19,6 +19,11 @@
       "name": "architecture-review",
       "source": "./plugins/architecture-review",
       "description": "Read-only agent that reviews architecture boundaries: findings with severity, rule and file:line, and a PASS or FAIL verdict"
+    },
+    {
+      "name": "sdd-engineering",
+      "source": "./plugins/sdd-engineering",
+      "description": "Spec Driven Development: agents that write a spec and a plan, implement it test-first and verify it, and a skill that runs an approved plan"
     }
   ]
 }
