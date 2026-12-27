@@ -12,3 +12,6 @@ site/dist/
 site/playwright-report/
 site/public/index.json
 site/test-results/
+
+# Reports of `claude plugin eval`
+**/evals/results/

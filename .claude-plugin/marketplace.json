@@ -4,5 +4,26 @@
   "owner": {
     "name": "Serhii Sydorenko"
   },
-  "plugins": []
+  "plugins": [
+    {
+      "name": "engineering-paved-path",
+      "source": "./plugins/engineering-paved-path",
+      "description": "Shared engineering knowledge for TypeScript projects: React, Fastify, Drizzle, PostgreSQL, Zod, architecture, testing and security"
+    },
+    {
+      "name": "research-tools",
+      "source": "./plugins/research-tools",
+      "description": "Read-only research agent that answers a concrete question about a repository or outside sources with evidence"
+    },
+    {
+      "name": "architecture-review",
+      "source": "./plugins/architecture-review",
+      "description": "Read-only agent that reviews architecture boundaries: findings with severity, rule and file:line, and a PASS or FAIL verdict"
+    },
+    {
+      "name": "sdd-engineering",
+      "source": "./plugins/sdd-engineering",
+      "description": "Spec Driven Development: agents that write a spec and a plan, implement it test-first and verify it, and a skill that runs an approved plan"
+    }
+  ]
 }

@@ -1,0 +1,14 @@
+{
+  "name": "architecture-review",
+  "version": "1.0.0",
+  "description": "Read-only agent that reviews architecture boundaries: findings with severity, rule and file:line, and a PASS or FAIL verdict",
+  "author": {
+    "name": "Serhii Sydorenko"
+  },
+  "repository": "https://github.com/sidor91/sidor-ai-marketplace",
+  "license": "MIT",
+  "keywords": ["architecture", "review", "onion-architecture", "frontend", "agent"],
+  "dependencies": [
+    { "name": "engineering-paved-path", "version": "^1.0.0" }
+  ]
+}

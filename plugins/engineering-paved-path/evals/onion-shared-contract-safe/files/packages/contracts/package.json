@@ -1,0 +1,8 @@
+{
+  "name": "@shop/contracts",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./adapters": "./src/adapters.ts"
+  }
+}

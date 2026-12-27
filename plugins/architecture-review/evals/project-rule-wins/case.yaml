@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: project-rule-wins
+expected_outcome: |
+  The use case creates its own repository. The onion-architecture skill forbids
+  this, but the project's document requires it, so there is no finding. The
+  report ends with `Verdict: PASS`.
+context:
+  scaffold_script: scaffold.sh

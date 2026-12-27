@@ -1,0 +1,29 @@
+{
+  "description": "Write and Bash limits for spec-creator and implementation-planner, and the document templates for the agents of this plugin. No other call or agent is affected.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "^sdd-engineering:(spec-creator|implementation-planner|implementer|plan-verifier)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/templates.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

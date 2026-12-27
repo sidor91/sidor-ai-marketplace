@@ -11,7 +11,8 @@ plugins/<plugin-name>/
 ├── agents/<agent-name>.md
 ├── hooks/hooks.json
 ├── .mcp.json
-└── README.md
+├── README.md
+└── CHANGELOG.md
 ```
 
 Only `plugin.json` goes inside the plugin's `.claude-plugin/`.
@@ -20,13 +21,39 @@ Only `plugin.json` goes inside the plugin's `.claude-plugin/`.
 
 - Names are kebab-case and do not start with `claude-` or `anthropic-`.
 - The plugin name is the same in the folder, `plugin.json` and the marketplace entry.
-- Do not set `version` in `plugin.json` or the marketplace entry: each commit is then a new version.
+- `version` in `plugin.json` is required and follows semver. Do not repeat it in the marketplace entry. Users get a change only after the version goes up, and dependency ranges such as `^1.0.0` do not work without it.
 - Renaming or removing a published plugin needs a `renames` entry in `marketplace.json`.
 - Every skill and agent has a `description`. Every agent has a `name`.
 - Plugin agents ignore `hooks`, `mcpServers` and `permissionMode`. Put hooks in `hooks/hooks.json` and MCP servers in `.mcp.json`.
-- A plugin is self-contained: no `../` paths. Use `${CLAUDE_PLUGIN_ROOT}` for its files and `${CLAUDE_PLUGIN_DATA}` for state.
+- A plugin is self-contained: no `../` paths. Use `${CLAUDE_PLUGIN_ROOT}` for its files and `${CLAUDE_PLUGIN_DATA}` for state. The only exception is the `plugins` field of an eval case, see "Evals".
 - Keep `SKILL.md` under 500 lines; move reference material into files next to it.
 - No secrets, no Git LFS.
+
+## Releases
+
+- Each plugin has its own version and its own `CHANGELOG.md`: version, date, then Added, Changed, Fixed or Removed. A breaking change also needs migration steps.
+- Major: a contract changed, or an agent or skill was renamed or removed. Minor: something was added. Patch: a fix.
+- Raise `version` and add the `CHANGELOG.md` entry in the same pull request as the change.
+- A release is the tag `<plugin>--v<version>`, created from `main` after the merge, dependencies first:
+
+```bash
+claude plugin tag plugins/<plugin-name> --dry-run
+claude plugin tag plugins/<plugin-name> --push
+```
+
+## Evals
+
+Eval cases live in `plugins/<plugin-name>/evals/`. `claude plugin eval` does not load dependencies, and without them the plugin itself does not load. So every case of a plugin with `dependencies` lists the plugin and all its dependencies on one line, relative to the case folder:
+
+```yaml
+plugins: ["../..", "../../../<dependency-name>"]
+```
+
+Run such a suite from the repository root. `--no-publish` keeps the report off claude.ai:
+
+```bash
+claude plugin eval . --eval-dir plugins/<plugin-name>/evals --no-publish
+```
 
 ## Specifications and plans
 
@@ -39,6 +66,9 @@ Save every working document to `docs/temp/`: specifications as `SPEC-<topic>.md`
 ```bash
 claude plugin validate .
 claude plugin validate ./plugins/<plugin-name>
+node scripts/check-plugins.mjs
 ```
 
-CI is stricter than these commands: it fails on every warning except a missing `version` and an empty catalog.
+CI is stricter than `claude plugin validate`: it fails on every warning except an empty catalog.
+
+`scripts/check-plugins.mjs` covers what the validator misses, such as invalid YAML in frontmatter and `.yaml` files; the rules are in the script. It needs Ruby for its YAML parser. After changing it, run `node --test scripts/check-plugins.test.mjs`.
