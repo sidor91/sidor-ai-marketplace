@@ -1,0 +1,11 @@
+{
+  "name": "engineering-paved-path",
+  "version": "1.0.0",
+  "description": "Shared engineering knowledge for TypeScript projects: React, Fastify, Drizzle, PostgreSQL, Zod, architecture, testing and security",
+  "author": {
+    "name": "Serhii Sydorenko"
+  },
+  "repository": "https://github.com/sidor91/sidor-ai-marketplace",
+  "license": "MIT",
+  "keywords": ["typescript", "react", "fastify", "architecture", "testing", "security"]
+}

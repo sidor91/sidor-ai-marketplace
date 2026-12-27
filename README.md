@@ -2,12 +2,20 @@
 
 Claude Code plugin marketplace: reusable skills and agents.
 
-No plugins are published yet.
+| Plugin | What it gives you |
+| --- | --- |
+| [`engineering-paved-path`](plugins/engineering-paved-path/README.md) | 13 skills for TypeScript projects: React, Fastify, Drizzle, PostgreSQL, Zod, architecture, testing and security |
 
 ## Add the marketplace
 
 ```bash
 claude plugin marketplace add sidor91/sidor-ai-marketplace
+```
+
+Then install a plugin from it:
+
+```bash
+claude plugin install engineering-paved-path@sidor-ai
 ```
 
 ## Add a plugin
