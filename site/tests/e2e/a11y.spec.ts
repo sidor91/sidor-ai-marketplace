@@ -309,7 +309,13 @@ async function walk(page: Page): Promise<void> {
 
 /** The focused element has an outline and is not behind something else. */
 async function expectVisibleFocus(page: Page): Promise<void> {
-  const problem = await page.evaluate(() => {
+  // WebKit may scroll to the element a moment after the key is pressed.
+  await expect.poll(() => focusProblem(page)).toBe("");
+}
+
+/** What hides the focus from the user; empty if nothing does. */
+const focusProblem = (page: Page): Promise<string> =>
+  page.evaluate(() => {
     const element = document.activeElement as HTMLInputElement | null;
     if (!element || element === document.body || element === document.documentElement) return "";
     // A radio button is hidden, and its label shows the focus.
@@ -325,8 +331,6 @@ async function expectVisibleFocus(page: Page): Promise<void> {
     });
     return isSeen ? "" : `behind something: ${shown.outerHTML.slice(0, 150)}`;
   });
-  expect(problem).toBe("");
-}
 
 const textSize = (page: Page): Promise<number> => page.evaluate(() => parseFloat(getComputedStyle(document.body).fontSize));
 
