@@ -7,6 +7,7 @@ Claude Code plugin marketplace: reusable skills and agents.
 | [`engineering-paved-path`](plugins/engineering-paved-path/README.md) | 13 skills for TypeScript projects: React, Fastify, Drizzle, PostgreSQL, Zod, architecture, testing and security |
 | [`research-tools`](plugins/research-tools/README.md) | Agent `researcher`: answers a question about the repository or outside sources with evidence |
 | [`architecture-review`](plugins/architecture-review/README.md) | Agent `architecture-reviewer`: findings with a severity and a `PASS` or `FAIL` verdict. Also installs `engineering-paved-path` |
+| [`sdd-engineering`](plugins/sdd-engineering/README.md) | Spec Driven Development: agents for the spec, the plan, test-first implementation and verification, and the skill `run-plan`. Also installs the three plugins above. Early version |
 
 ## Add the marketplace
 
@@ -22,7 +23,7 @@ claude plugin install engineering-paved-path@sidor-ai
 
 ## Add a plugin
 
-1. Put it in `plugins/<plugin-name>/` with its manifest in `.claude-plugin/plugin.json`. The manifest must have a `version`, starting with `1.0.0`.
+1. Put it in `plugins/<plugin-name>/` with its manifest in `.claude-plugin/plugin.json`. The manifest must have a `version`. The first release is `1.0.0`; a plugin that is merged before it is complete has `0.x.y` and gets no tag.
 2. Keep `skills/`, `agents/` and `hooks/` in the plugin root, not inside `.claude-plugin/`.
 3. Add an entry to `.claude-plugin/marketplace.json` with `"source": "./plugins/<plugin-name>"`, using the same name as in `plugin.json`. Do not repeat `version` there.
 4. Add a `README.md` and a `CHANGELOG.md` to the plugin.
