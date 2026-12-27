@@ -42,6 +42,13 @@ test("the card of a skill copies the command that installs its plugin", async ({
   expect(await copied()).toEqual([INSTALL, ADD]);
 });
 
+test("the search does not write its messages into the panel", async ({ page }) => {
+  await openSearch(page, { q: CODE_REVIEW });
+  await cards(page).first().getByRole("button", { name: BUTTON }).click();
+  await expect(page.getByRole("status").first()).toHaveText(/^Знайдено: 1/);
+  await expect(panel(page).getByRole("status")).toBeEmpty();
+});
+
 test("the panel gives the focus back to the button", async ({ page }) => {
   await openSearch(page, { q: CODE_REVIEW });
   const button = cards(page).nth(1).getByRole("button", { name: BUTTON });

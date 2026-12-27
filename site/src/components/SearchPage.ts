@@ -45,7 +45,8 @@ export function startSearchPage(): void {
     openFiltersText: byId("open-filters-text"),
     chips: byId("chips"),
     results: byId("results"),
-    statuses: [...document.querySelectorAll("[role=status]")],
+    // The installation panel has its own messages.
+    statuses: [...document.querySelectorAll("[role=status]:not(#install-panel *)")],
   };
   const skeleton = [...page.results.childNodes];
   const filters = connectFilters(byId<HTMLFormElement>("filters"), messages, onFilter);
