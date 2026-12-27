@@ -23,7 +23,7 @@
     {
       "name": "sdd-engineering",
       "source": "./plugins/sdd-engineering",
-      "description": "Spec Driven Development: agents that write a spec and a plan, implement it test-first and verify it, and a skill that runs an approved plan"
+      "description": "Spec Driven Development: agents that write a spec and a plan, implement it test-first and verify it, a skill that runs an approved plan, and a skill that reviews the run"
     }
   ]
 }
