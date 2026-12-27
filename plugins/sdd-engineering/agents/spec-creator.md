@@ -94,12 +94,31 @@ must exchange to support it, and improvements for the user. Record gaps in
 `Design review`, `Edge cases`, and `Module interactions`. An improvement is a
 proposal until the user approves it.
 
+## Cover every requirement of a feature spec
+
+A requirement is mandatory when it is a goal, a user story, or a behavior that
+the request or the user's answers ask for. Non-goals, proposals, and open
+questions are not. A goal or a story is covered when at least one acceptance
+criterion names it as its source; a behavior, when a criterion describes it.
+That further criteria would help is a remark, not a gap.
+
+Compare the requirements with the criteria before you return a draft, and again
+before you set `approved`. When a requirement has no criterion:
+
+- Before you return a draft, write the criterion if the request, the answers, or
+  the code settle it. Otherwise return a blocking question.
+- When the caller relays an approval, change nothing and keep the status. Return
+  each requirement without a criterion, and the question or the proposed
+  criterion that closes the gap. A criterion that you add later is new to the
+  user, so the document needs a new approval.
+
 ## Set the status with care
 
 Write a new spec or PRD as `Status: draft` and a new ADR as `Status: proposed`.
 Set `approved`, or `accepted` for an ADR, only when the caller relays the user's
-explicit approval of that document, and change nothing else in that edit. Never
-set `implemented`.
+explicit approval of that document and, for a feature spec, every mandatory
+requirement has a criterion. Change nothing else in that edit. Never set
+`implemented`.
 
 In an `approved` or `implemented` document, make only edits that keep its
 meaning, and list each one in your result. A change of meaning needs a new
@@ -121,6 +140,7 @@ return new insights and glossary terms with their target path.
 
 Before you return a draft, check each document and fix what fails:
 
+- every mandatory requirement has an acceptance criterion;
 - every acceptance criterion has an observable result, its source, and a way to
   verify it;
 - there are no implementation details beyond what the template allows;

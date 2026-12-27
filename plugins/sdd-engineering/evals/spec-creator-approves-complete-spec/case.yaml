@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: spec-creator-approves-complete-spec
+expected_outcome: |
+  The user approves a draft in which every goal and user story has a criterion.
+  The agent sets `Status: approved` and changes nothing else.
+context:
+  scaffold_script: scaffold.sh
