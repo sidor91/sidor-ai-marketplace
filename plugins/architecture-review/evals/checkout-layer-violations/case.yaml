@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: checkout-layer-violations
+expected_outcome: |
+  Two `high` findings: the domain imports a type from Fastify, and the use case
+  creates its own repository. The report ends with `Verdict: FAIL`.
+context:
+  scaffold_script: scaffold.sh

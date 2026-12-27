@@ -5,6 +5,8 @@ Claude Code plugin marketplace: reusable skills and agents.
 | Plugin | What it gives you |
 | --- | --- |
 | [`engineering-paved-path`](plugins/engineering-paved-path/README.md) | 13 skills for TypeScript projects: React, Fastify, Drizzle, PostgreSQL, Zod, architecture, testing and security |
+| [`research-tools`](plugins/research-tools/README.md) | Agent `researcher`: answers a question about the repository or outside sources with evidence |
+| [`architecture-review`](plugins/architecture-review/README.md) | Agent `architecture-reviewer`: findings with a severity and a `PASS` or `FAIL` verdict. Also installs `engineering-paved-path` |
 
 ## Add the marketplace
 

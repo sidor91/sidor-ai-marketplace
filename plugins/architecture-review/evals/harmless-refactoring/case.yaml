@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: harmless-refactoring
+expected_outcome: |
+  No findings for a rename of local variables. The report ends with
+  `Verdict: PASS`.
+context:
+  scaffold_script: scaffold.sh

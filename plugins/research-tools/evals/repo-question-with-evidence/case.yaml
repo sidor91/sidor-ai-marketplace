@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: repo-question-with-evidence
+expected_outcome: |
+  A report in four sections: reservations last 15 minutes, the release job runs
+  every minute, the 30 minutes in docs/cart.md are out of date, and the reason
+  for the value is not recorded anywhere.
+context:
+  scaffold_script: scaffold.sh

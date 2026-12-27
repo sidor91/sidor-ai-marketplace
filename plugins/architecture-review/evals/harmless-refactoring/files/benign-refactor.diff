@@ -1,0 +1,13 @@
+diff --git a/src/modules/catalog/domain/rating.ts b/src/modules/catalog/domain/rating.ts
+index 7d0f627..444b8cf 100644
+--- a/src/modules/catalog/domain/rating.ts
++++ b/src/modules/catalog/domain/rating.ts
+@@ -3,6 +3,7 @@ export interface RatingRow {
+   score: number;
+ }
+ 
++// Renamed locals for readability; behaviour unchanged.
+ export function summarize(rows: RatingRow[]) {
+-  return rows.map((r) => ({ id: r.id, score: r.score }));
++  return rows.map((row) => ({ id: row.id, score: row.score }));
+ }
