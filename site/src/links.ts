@@ -28,6 +28,11 @@ export function componentAnchor({ id, type, plugin }: Component): string {
   return `${type}-${encodeURI(id.slice(`${plugin}/${type}/`.length))}`;
 }
 
+/** A copy of an image from the README of a plugin. */
+export function readmeImageHref(name: string): string {
+  return `${BASE_PATH}readme-images/${name}`;
+}
+
 /** A file or a directory on GitHub, as it was in the given commit. */
 export function codeUrl(repo: string, commit: string, kind: "blob" | "tree", path: string): string {
   return `https://github.com/${repo}/${kind}/${commit}/${path.split("/").map(encodeURIComponent).join("/")}`;

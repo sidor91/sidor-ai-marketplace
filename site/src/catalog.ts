@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { publicDir, root } from "astro:config/server";
 import { type PluginDetails, readDetails } from "./indexer/details.ts";
+import { type Readme, readReadmes } from "./indexer/readme.ts";
 import type { ArtifactType, CatalogIndex } from "./indexer/types.ts";
 import type { Facets } from "./search/url-state.ts";
 
@@ -15,8 +16,17 @@ export function readCatalog(): CatalogIndex {
 
 /** Plugin data that `index.json` does not have. Reads the same marketplace as `npm run index`. */
 export function readPluginDetails(): Map<string, PluginDetails> {
-  const site = fileURLToPath(root);
-  return readDetails(resolve(site, process.env.CATALOG_ROOT ?? ".."));
+  return readDetails(catalogRoot());
+}
+
+/** READMEs of the plugins as HTML. Reads the same marketplace as `npm run index`. */
+export function readPluginReadmes(): Map<string, Readme> {
+  const { commit, marketplace } = readCatalog();
+  return readReadmes(catalogRoot(), { commit, repo: marketplace.repo });
+}
+
+function catalogRoot(): string {
+  return resolve(fileURLToPath(root), process.env.CATALOG_ROOT ?? "..");
 }
 
 export function facetsOf({ artifacts }: CatalogIndex): Facets {

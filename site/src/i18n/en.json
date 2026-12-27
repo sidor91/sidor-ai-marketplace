@@ -50,6 +50,7 @@
     "components": "Components",
     "noComponents": "The plugin has no skills, agents, commands, hooks or MCP servers.",
     "fromCard": "You came here from a card",
+    "readme": "README",
     "external": "This plugin is stored outside this repository, and the catalog does not download it. That is why there is no list of components here and nothing about what the plugin runs. Look at the code in its source before you install it."
   },
   "filters": {

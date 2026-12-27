@@ -208,6 +208,34 @@ summary::-webkit-details-marker { display: none; }
 .component:target { background: var(--accent-soft); outline: 2px solid var(--accent); outline-offset: -1px; border-radius: var(--radius-control); }
 .component:target .component-note { display: block; }
 
+
+/* README of a plugin */
+#readme { display: flex; flex-direction: column; gap: 14px; }
+.readme { min-width: 0; padding: 20px; line-height: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); }
+.readme :is(h3, h4, h5, h6, p, ul, ol, dl, dd, pre, blockquote, hr) { margin: 0; }
+.readme * + :is(h3, h4, h5, h6, p, ul, ol, dl, pre, blockquote, hr, details, div, section) { margin-top: 16px; }
+.readme li + li, .readme li > :is(ul, ol) { margin-top: 4px; }
+.readme :is(p, ul, ol, dl, blockquote) { max-width: 70ch; }
+.readme :is(ul, ol) { padding-left: 22px; }
+.readme :is(h3, h4, h5, h6) { font-size: 15px; line-height: 24px; font-weight: 650; }
+.readme h3 { font-size: 18px; line-height: 26px; }
+.readme h4 { font-size: 16px; }
+.readme :target { scroll-margin-top: 16px; }
+.readme a[href] { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.readme a[href]:hover { text-decoration-thickness: 2px; }
+.readme img { max-width: 100%; height: auto; vertical-align: middle; }
+.readme blockquote { padding-left: 14px; border-left: 3px solid var(--line); }
+.readme hr { border: 0; border-top: 1px solid var(--line); }
+.readme summary { display: list-item; min-height: 0; }
+.readme :is(code, kbd, samp) { padding: 2px 5px; font: 400 14px/22px var(--mono); background: var(--base); border-radius: 3px; box-decoration-break: clone; }
+.readme pre { padding: 12px 14px; font: 400 14px/20px var(--mono); overflow-x: auto; background: var(--base); border: 1px solid var(--line); border-radius: var(--radius-control); }
+.readme pre code { padding: 0; font: inherit; background: none; }
+.readme-table { overflow-x: auto; }
+/* Words stay whole, so a table that does not fit scrolls instead of breaking them. */
+.readme table { width: 100%; min-width: 340px; border-spacing: 0; line-height: 22px; text-align: left; overflow-wrap: normal; }
+.readme :is(th, td) { min-width: 96px; padding: 8px 12px 8px 0; vertical-align: top; border-bottom: 1px solid var(--line); }
+.readme th { font-weight: 650; border-bottom-color: var(--control); }
+
 @media (width > 640px) {
   .narrow-only { display: none; }
 }
