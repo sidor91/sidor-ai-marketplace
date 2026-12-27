@@ -12,12 +12,24 @@ claude plugin marketplace add sidor91/sidor-ai-marketplace
 
 ## Add a plugin
 
-1. Put it in `plugins/<plugin-name>/` with its manifest in `.claude-plugin/plugin.json`.
+1. Put it in `plugins/<plugin-name>/` with its manifest in `.claude-plugin/plugin.json`. The manifest must have a `version`, starting with `1.0.0`.
 2. Keep `skills/`, `agents/` and `hooks/` in the plugin root, not inside `.claude-plugin/`.
-3. Add an entry to `.claude-plugin/marketplace.json` with `"source": "./plugins/<plugin-name>"`, using the same name as in `plugin.json`.
-4. Validate the marketplace and the plugin:
+3. Add an entry to `.claude-plugin/marketplace.json` with `"source": "./plugins/<plugin-name>"`, using the same name as in `plugin.json`. Do not repeat `version` there.
+4. Add a `README.md` and a `CHANGELOG.md` to the plugin.
+5. Validate the marketplace and the plugin:
 
 ```bash
 claude plugin validate .
 claude plugin validate ./plugins/<plugin-name>
+node scripts/check-plugins.mjs
+```
+
+## Versions and releases
+
+Every plugin has its own [semantic version](https://semver.org), and its `CHANGELOG.md` lists what changed in each one. Installed plugins update only when the version goes up.
+
+Each release has a Git tag `<plugin>--v<version>`, for example `my-plugin--v1.2.0`. After the change is merged into `main`, create the tag from there:
+
+```bash
+claude plugin tag plugins/<plugin-name> --push
 ```

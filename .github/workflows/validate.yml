@@ -16,9 +16,13 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - name: Test the repository checks
+        run: node --test scripts/check-plugins.test.mjs
+      - name: Check repository rules
+        run: node scripts/check-plugins.mjs
       - run: npm install -g @anthropic-ai/claude-code
-      # --strict also rejects a missing "version" (omitted on purpose) and an empty
-      # catalog, so read the report and fail on every other error or warning.
+      # --strict also rejects an empty catalog, which is valid here, so read the
+      # report and fail on every other error or warning.
       - name: Validate marketplace and plugins
         run: |
           shopt -s nullglob
@@ -33,7 +37,7 @@ jobs:
             problems=$(jq -r '
               [.manifest, .contents[]]
               | .[] | .file as $file | (.errors + .warnings)[]
-              | select(.message | test("^(No version specified|Marketplace has no plugins defined)") | not)
+              | select(.message | test("^Marketplace has no plugins defined") | not)
               | "\($file): \(.path): \(.message)"' <<<"$report")
             if [ -n "$problems" ]; then
               echo "$problems"
