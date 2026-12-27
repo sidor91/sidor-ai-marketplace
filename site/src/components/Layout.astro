@@ -6,9 +6,13 @@ import { type Lang, LANGUAGES, type Messages } from "../i18n/index.ts";
 interface Props {
   lang: Lang;
   messages: Messages;
+  /** Name of the page; the search page has none. */
+  title?: string;
+  /** Path of the page after the language, for the links to other languages. */
+  path?: string;
 }
 
-const { lang, messages } = Astro.props;
+const { lang, messages, title, path = "" } = Astro.props;
 const languages = Object.entries(LANGUAGES) as [Lang, string][];
 ---
 
@@ -18,7 +22,7 @@ const languages = Object.entries(LANGUAGES) as [Lang, string][];
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>{`${SITE_NAME}: ${messages.tagline}`}</title>
+    <title>{title === undefined ? `${SITE_NAME}: ${messages.tagline}` : `${title} | ${SITE_NAME}`}</title>
     <noscript><style is:inline>.needs-script { display: none !important; }</style></noscript>
   </head>
   <body>
@@ -31,7 +35,7 @@ const languages = Object.entries(LANGUAGES) as [Lang, string][];
               code === lang ? (
                 <span class="wide-only current" aria-current="true">{name}</span>
               ) : (
-                <a class="link" href={`${BASE_PATH}${code}/`} lang={code} hreflang={code} data-language>{name}</a>
+                <a class="link" href={`${BASE_PATH}${code}/${path}`} lang={code} hreflang={code} data-language>{name}</a>
               ),
             )
           }

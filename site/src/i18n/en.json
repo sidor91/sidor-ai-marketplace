@@ -21,10 +21,34 @@
     "hook": "hooks",
     "mcp": "MCP servers"
   },
+  "groups": {
+    "skill": "Skills: {count}",
+    "agent": "Agents: {count}",
+    "command": "Commands: {count}",
+    "hook": "Hooks: {count}",
+    "mcp": "MCP servers: {count}"
+  },
   "card": {
     "category": "Category",
     "fromPlugin": "from the {plugin} plugin",
     "external": "External source, contents not analyzed"
+  },
+  "plugin": {
+    "back": "Back to search",
+    "tags": "Tags",
+    "author": "Author",
+    "updated": "Updated",
+    "license": "License",
+    "code": "Code",
+    "openCode": "open on GitHub",
+    "source": "Source",
+    "sections": "On this page",
+    "examples": "Example requests",
+    "example": "“{text}”",
+    "components": "Components",
+    "noComponents": "The plugin has no skills, agents, commands, hooks or MCP servers.",
+    "fromCard": "You came here from a card",
+    "external": "This plugin is stored outside this repository, and the catalog does not download it. That is why there is no list of components here and nothing about what the plugin runs. Look at the code in its source before you install it."
   },
   "filters": {
     "title": "Filters",

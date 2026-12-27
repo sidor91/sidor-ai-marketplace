@@ -1,5 +1,6 @@
-import type { Messages } from "../i18n/index.ts";
+import { localize, type Messages } from "../i18n/index.ts";
 import type { Artifact } from "../indexer/types.ts";
+import { artifactHref, pluginHref } from "../links.ts";
 import type { Hit } from "../search/engine.ts";
 import { type Fragment, findSnippet } from "../search/snippet.ts";
 import { h, icon } from "./dom.ts";
@@ -9,8 +10,8 @@ const MARKETPLACE_PATH = ".claude-plugin/marketplace.json";
 
 export function artifactCard({ artifact, terms }: Hit, lang: string, messages: Messages): HTMLElement {
   const { type, name, plugin, category, description, path } = artifact;
-  const translated = lang === "uk" && description.uk !== undefined;
-  const snippet = snippetOf(artifact, terms, translated);
+  const shown = localize(description, lang);
+  const snippet = snippetOf(artifact, terms, shown.lang === "uk");
 
   return h(
     "article",
@@ -24,14 +25,16 @@ export function artifactCard({ artifact, terms }: Hit, lang: string, messages: M
         h("span", { class: "card-type" }, icon(type, 18), messages.types[type]),
         category === undefined ? undefined : h("span", { class: "muted" }, `${messages.card.category}: ${category}`),
       ),
-      h("h3", {}, name),
-      h("p", { lang: translated ? "uk" : "en" }, translated ? (description.uk as string) : description.en),
+      h("h3", {}, h("a", { class: "link", href: artifactHref(lang, artifact) }, name)),
+      h("p", { lang: shown.lang }, shown.text),
       snippet && h("p", { class: "card-snippet", lang: snippet.lang }, ...snippet.fragments.map(fragment)),
       path === MARKETPLACE_PATH
         ? h("p", { class: "card-external" }, icon("external", 18), h("span", {}, messages.card.external))
         : undefined,
     ),
-    type === "plugin" ? undefined : h("p", { class: "card-plugin" }, ...fromPlugin(messages.card.fromPlugin, plugin)),
+    type === "plugin"
+      ? undefined
+      : h("p", { class: "card-plugin" }, ...fromPlugin(messages.card.fromPlugin, plugin, pluginHref(lang, plugin))),
   );
 }
 
@@ -52,7 +55,7 @@ function fragment({ text, match }: Fragment): Node {
   return match ? h("mark", {}, text) : document.createTextNode(text);
 }
 
-function fromPlugin(message: string, plugin: string): (Node | string)[] {
+function fromPlugin(message: string, plugin: string, href: string): (Node | string)[] {
   const [before = "", after = ""] = message.split("{plugin}");
-  return [before, h("strong", {}, plugin), after];
+  return [before, h("a", { class: "link", href }, plugin), after];
 }

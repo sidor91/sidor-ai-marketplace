@@ -1,0 +1,154 @@
+---
+import { readCatalog, readPluginDetails } from "../../../catalog.ts";
+import ComponentList from "../../../components/ComponentList.astro";
+import Icon from "../../../components/Icon.astro";
+import Layout from "../../../components/Layout.astro";
+import { fill, type Lang, LANGUAGES, localize, messagesFor } from "../../../i18n/index.ts";
+import { codeUrl, searchHref } from "../../../links.ts";
+
+export function getStaticPaths() {
+  const { artifacts, commit, marketplace } = readCatalog();
+  const details = readPluginDetails();
+  return artifacts
+    .filter(({ type }) => type === "plugin")
+    .flatMap((plugin) => {
+      const own = details.get(plugin.name);
+      if (!own) throw new Error(`index.json is out of date: run "npm run index" with the same CATALOG_ROOT (no plugin "${plugin.name}")`);
+      const components = artifacts.filter((artifact) => artifact.plugin === plugin.name && artifact !== plugin);
+      const props = { plugin, components, details: own, commit, repo: marketplace.repo };
+      return Object.keys(LANGUAGES).map((lang) => ({ params: { lang, plugin: plugin.name }, props }));
+    });
+}
+
+const { plugin, components, details, commit, repo } = Astro.props;
+const lang = Astro.params.lang as Lang;
+const messages = messagesFor(lang);
+const text = messages.plugin;
+const description = localize(plugin.description, lang);
+const { revision, category, tags } = plugin;
+const { source, examples, author, license } = details;
+
+/** In UTC, so that the same commit gives the same page everywhere. */
+const updated =
+  revision &&
+  new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+    .format(new Date(revision.date))
+    .replace(/ р\.$/, "");
+
+const sections = [
+  ...(examples.length > 0 ? [{ id: "examples", title: text.examples }] : []),
+  ...(source ? [] : [{ id: "components", title: text.components }]),
+];
+const hasContents = sections.length > 1;
+---
+
+<Layout lang={lang} messages={messages} title={plugin.name} path={`plugins/${encodeURIComponent(plugin.name)}/`}>
+  <main class="wrap plugin-page">
+    <div class="plugin-head">
+      <a class="link plugin-back" href={searchHref(lang)}>{text.back}</a>
+      <p class="card-type"><Icon name="plugin" size={18} />{messages.types.plugin}</p>
+      <h1>{plugin.name}</h1>
+      <p class="plugin-description" lang={description.lang}>{description.text}</p>
+      <dl>
+        {
+          category !== undefined && (
+            <div>
+              <dt>{messages.card.category}:</dt>
+              <dd><a class="link" href={searchHref(lang, { category })}>{category}</a></dd>
+            </div>
+          )
+        }
+        {
+          tags.length > 0 && (
+            <div>
+              <dt>{text.tags}:</dt>
+              <dd>{tags.map((tag, i) => <>{i > 0 && ", "}<a class="link" href={searchHref(lang, { tag })}>{tag}</a></>)}</dd>
+            </div>
+          )
+        }
+        {
+          author !== undefined && (
+            <div>
+              <dt>{text.author}:</dt>
+              <dd>{author}</dd>
+            </div>
+          )
+        }
+        {
+          revision && (
+            <div>
+              <dt>{text.updated}:</dt>
+              <dd><time datetime={revision.date}>{updated}</time> · <code class="code">{revision.sha.slice(0, 7)}</code></dd>
+            </div>
+          )
+        }
+        {
+          license !== undefined && (
+            <div>
+              <dt>{text.license}:</dt>
+              <dd>{license}</dd>
+            </div>
+          )
+        }
+        {
+          source ? (
+            <div>
+              <dt>{text.source}:</dt>
+              <dd>{source.url === undefined ? source.name : <a class="link" href={source.url}>{source.name}</a>}</dd>
+            </div>
+          ) : (
+            <div>
+              <dt>{text.code}:</dt>
+              <dd><a class="link" href={codeUrl(repo, commit, "tree", plugin.path)}>{text.openCode}</a></dd>
+            </div>
+          )
+        }
+      </dl>
+    </div>
+    <div class:list={["plugin-body", { "has-contents": hasContents }]}>
+      {
+        hasContents && (
+          <>
+            <nav class="contents wide-only" aria-label={text.sections}>
+              {sections.map(({ id, title }) => <a class="link" href={`#${id}`}>{title}</a>)}
+            </nav>
+            <details class="contents narrow-only">
+              <summary>{text.sections}<Icon name="expand" size={16} /></summary>
+              <nav aria-label={text.sections}>
+                {sections.map(({ id, title }) => <a class="link" href={`#${id}`}>{title}</a>)}
+              </nav>
+            </details>
+          </>
+        )
+      }
+      <div class="plugin-sections">
+        {
+          source && (
+            <section class="external">
+              <h2><Icon name="external" size={18} />{messages.card.external}</h2>
+              <p>{text.external}</p>
+            </section>
+          )
+        }
+        {
+          examples.length > 0 && (
+            <section id="examples">
+              <h2>{text.examples}</h2>
+              <ul class="examples">
+                {examples.map((example) => <li>{fill(text.example, { text: example[lang] })}</li>)}
+              </ul>
+            </section>
+          )
+        }
+        {
+          !source && (
+            <section id="components">
+              <h2>{text.components}</h2>
+              <ComponentList {plugin} {components} {repo} {commit} {lang} {messages} />
+            </section>
+          )
+        }
+      </div>
+    </div>
+  </main>
+</Layout>

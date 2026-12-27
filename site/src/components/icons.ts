@@ -13,6 +13,7 @@ export const ICONS = {
   search: [24, 2, "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 20.5 20.5"],
   filters: [16, 1.7, "M2 4h12M4.5 8h7M6.5 12h3"],
   info: [20, 1.7, "M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM10 9v5M10 6h.01"],
+  expand: [16, 1.8, "m3.5 6 4.5 4.5L12.5 6"],
   remove: [12, 1.8, "M2 2l8 8M10 2 2 10"],
 } as const satisfies Record<ArtifactType, IconShape> & Record<string, IconShape>;
 
