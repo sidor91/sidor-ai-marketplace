@@ -1,11 +1,13 @@
 ---
-import { readCatalog, readPluginExecutions } from "../../catalog.ts";
+import { readCatalog, readPluginDependencies, readPluginExecutions } from "../../catalog.ts";
 import BundleOutput from "../../components/BundleOutput.astro";
 import Contents from "../../components/Contents.astro";
 import EmptyCatalog from "../../components/EmptyCatalog.astro";
 import ExecutionBlock from "../../components/ExecutionBlock.astro";
+import Icon from "../../components/Icon.astro";
 import Layout from "../../components/Layout.astro";
 import { type Lang, LANGUAGES, localize, messagesFor } from "../../i18n/index.ts";
+import { dependencyId } from "../../indexer/dependencies.ts";
 import { bundleHref, pluginHref, searchHref } from "../../links.ts";
 
 export function getStaticPaths() {
@@ -17,11 +19,28 @@ const messages = messagesFor(lang);
 const text = messages.bundle;
 const { artifacts, marketplace } = readCatalog();
 const executions = readPluginExecutions();
+const allDependencies = readPluginDependencies();
 const plugins = artifacts
   .filter(({ type }) => type === "plugin")
-  .map(({ name, description }) => ({ name, description: localize(description, lang), execution: executions.get(name) }));
+  .map(({ name, description }) => ({
+    name,
+    description: localize(description, lang),
+    execution: executions.get(name),
+    dependencies: allDependencies.get(name) ?? [],
+  }));
+/** Plugins from other marketplaces: the catalog knows only their names. */
+const elsewhere = new Map(
+  plugins
+    .flatMap(({ dependencies }) => dependencies)
+    .filter(({ marketplace }) => marketplace !== undefined)
+    .map((dependency) => [dependencyId(dependency), dependency]),
+);
 const outputs = ["share", "settings", "commands"] as const;
-const sections = [{ id: "plugins", title: text.pluginsTitle }, ...outputs.map((id) => ({ id, title: text[id].title }))];
+const sections = [
+  { id: "plugins", title: text.pluginsTitle },
+  { id: "dependencies", title: text.together },
+  ...outputs.map((id) => ({ id, title: text[id].title })),
+];
 ---
 
 <Layout {lang} {messages} title={text.title} path="bundle/">
@@ -55,6 +74,11 @@ const sections = [{ id: "plugins", title: text.pluginsTitle }, ...outputs.map((i
               <h2 id="plugins-title" tabindex="-1" />
               <div id="bundle-list" class="bundle-list" />
             </section>
+            <section id="dependencies" class="bundle-plugins" aria-labelledby="dependencies-title" hidden>
+              <h2 id="dependencies-title" />
+              <p>{text.togetherNote}</p>
+              <div id="bundle-dependencies" class="bundle-list" />
+            </section>
             <div id="bundle-outputs" class="plugin-sections" data-copied={messages.install.copied} data-manual={text.manual}>
               {outputs.map((id) => <BundleOutput {id} {messages} />)}
               <p class="visually-hidden" role="status" />
@@ -64,19 +88,37 @@ const sections = [{ id: "plugins", title: text.pluginsTitle }, ...outputs.map((i
         <p id="bundle-status" class="visually-hidden" role="status" />
         {/* The script shows copies of these for the plugins of the bundle, so all their text is made by Astro. */}
         {
-          plugins.map(({ name, description, execution }) => (
-            <template data-plugin={name}>
+          plugins.map(({ name, description, execution, dependencies }) => (
+            <template data-plugin={name} data-dependencies={dependencies.map(dependencyId).join(" ")}>
               <article class="bundle-item" aria-labelledby={`plugin-${name}`}>
                 <div class="bundle-item-head">
                   <div>
                     <h3 id={`plugin-${name}`}><a class="link" href={pluginHref(lang, name)}>{name}</a></h3>
                     <p lang={description.lang}>{description.text}</p>
+                    <p data-needed-by hidden />
                   </div>
                   <button type="button" class="btn" data-bundle-plugin={name}>
                     {text.remove} <span class="visually-hidden">{name}</span>
                   </button>
                 </div>
-                <ExecutionBlock {execution} {messages} plugin={name} />
+                <ExecutionBlock {execution} {dependencies} {messages} plugin={name} />
+              </article>
+            </template>
+          ))
+        }
+        {
+          [...elsewhere].map(([id, { name, marketplace }]) => (
+            <template data-elsewhere={id}>
+              <article class="bundle-item" aria-labelledby={`plugin-${id}`}>
+                <div>
+                  <h3 id={`plugin-${id}`}>{name}</h3>
+                  <p>{messages.install.fromMarketplace} <strong>{marketplace}</strong></p>
+                  <p data-needed-by hidden />
+                </div>
+                <p class="execution-external">
+                  <Icon name="external" size={18} />
+                  <span>{messages.card.external}. {messages.execution.unread}</span>
+                </p>
               </article>
             </template>
           ))

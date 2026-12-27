@@ -27,6 +27,9 @@ export function connectInstallPanel(
     title.textContent = fill(messages.install.title, { plugin });
     whole.hidden = type === "plugin";
     whole.textContent = type === "plugin" ? "" : fill(messages.install.whole[type], { name });
+    for (const note of panel.querySelectorAll<HTMLElement>("[data-dependencies-of]")) {
+      note.hidden = note.dataset.dependenciesOf !== plugin;
+    }
     execution.href = `${pluginHref(lang, plugin)}#execution`;
     for (const place of PLACES) {
       const code = panel.querySelector(`[data-place=${place}] [data-step=install]`) as HTMLElement;

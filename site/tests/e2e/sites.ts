@@ -13,4 +13,5 @@ export const SITES = {
   empty: site("empty", 4332),
   manyFilters: site("many-filters", 4333),
   hostile: site("hostile", 4334),
+  dependencies: site("dependencies", 4335),
 };

@@ -1,5 +1,5 @@
 ---
-import { facetsOf, readCatalog } from "../../catalog.ts";
+import { facetsOf, readCatalog, readPluginDependencies } from "../../catalog.ts";
 import EmptyCatalog from "../../components/EmptyCatalog.astro";
 import Filters from "../../components/Filters.astro";
 import Icon from "../../components/Icon.astro";
@@ -90,7 +90,7 @@ const repository = `https://github.com/${REPO}`;
   }
   {
     catalog.artifacts.length > 0 && (
-      <InstallPanel repo={catalog.marketplace.repo} marketplace={catalog.marketplace.name} {messages} />
+      <InstallPanel dependencies={readPluginDependencies()} repo={catalog.marketplace.repo} marketplace={catalog.marketplace.name} {messages} />
     )
   }
 </Layout>

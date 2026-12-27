@@ -1,0 +1,5 @@
+{
+  "name": "guard-hooks",
+  "version": "1.2.0",
+  "description": "Checks commands before they run"
+}

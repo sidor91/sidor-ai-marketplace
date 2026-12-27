@@ -186,6 +186,7 @@ mark { padding: 1px 2px; font-weight: 600; color: var(--ink); background: var(--
 .command { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .command-label { flex: 1 0 172px; font-size: 14px; line-height: 19px; }
 .command-label strong { font-weight: 600; }
+[data-with-dependencies] { display: block; margin-top: 6px; }
 .command-text { flex: 999 1 240px; min-width: 0; padding: 9px 12px; font: 400 14px/20px var(--mono); white-space: nowrap; overflow-x: auto; background: var(--base); border: 1px solid var(--line); border-radius: var(--radius-control); }
 .command-text code { font: inherit; }
 .command-text::selection, .command-text code::selection { color: var(--on-accent); background: var(--accent); }
@@ -199,6 +200,17 @@ mark { padding: 1px 2px; font-weight: 600; color: var(--ink); background: var(--
 .install-about h2 { padding-right: 48px; font-size: 20px; }
 .install-panel .install { flex: 999 1 560px; }
 #close-install { position: absolute; top: 12px; right: 12px; width: 44px; padding: 0; }
+
+.install-notes { display: flex; flex-direction: column; gap: 8px; }
+.install-with { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.install-with h3 { font-size: 16px; line-height: 24px; font-weight: 650; }
+.install-with > p { max-width: 70ch; }
+.dependencies { display: flex; flex-direction: column; margin: 8px 0 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); }
+.dependencies li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 24px; padding: 10px 16px; line-height: 24px; }
+.dependencies li + li { border-top: 1px solid var(--line); }
+.dependencies p:first-child { flex: 1 1 200px; }
+.dependencies :is(a, strong) { font-weight: 600; }
+.dependencies p + p { flex: 999 1 380px; }
 
 /* Plugin */
 .plugin-page { display: flex; flex-direction: column; gap: 24px; padding-block: 20px 56px; overflow-wrap: anywhere; }
@@ -234,11 +246,15 @@ summary::-webkit-details-marker { display: none; }
 .execution-external { display: flex; gap: 8px; }
 .execution-external .icon { margin-top: 2px; }
 .execution-group { display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 14px 20px; border-top: 1px solid var(--line); }
-.execution-group :is(h3, h5) { flex: 1 1 200px; font-size: 15px; line-height: 22px; font-weight: 650; }
+.execution-group :is(h3, h4, h5) { flex: 1 1 200px; font-size: 15px; line-height: 22px; font-weight: 650; }
 .execution-group ul { flex: 999 1 380px; display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 0; padding: 0; line-height: 24px; list-style: none; }
 .execution-group li { display: flex; flex-direction: column; gap: 4px; }
 .execution-group strong { font-weight: 600; }
 .execution-group .code { white-space: pre-wrap; box-decoration-break: clone; }
+/* A plugin that is installed together with this one. */
+.execution-dependency { display: flex; flex-direction: column; gap: 4px; padding: 12px 20px; background: var(--base); border-top: 1px solid var(--control); }
+.execution-dependency h3 { font-size: 16px; line-height: 24px; font-weight: 650; }
+.execution-dependency p { max-width: 90ch; }
 .examples { margin: 10px 0 0; padding-left: 22px; font-size: 16px; line-height: 26px; }
 #components { display: flex; flex-direction: column; gap: 18px; }
 .component-group { display: flex; flex-direction: column; gap: 8px; }
@@ -313,7 +329,7 @@ summary::-webkit-details-marker { display: none; }
   .command-text { order: 3; flex-basis: 100%; }
   .command-label { flex: 1 1 110px; }
   .install-panel .install { flex-basis: 100%; }
-  .execution-group ul { flex-basis: 100%; }
+  .execution-group ul, .dependencies p + p { flex-basis: 100%; }
   .chip-query { border-radius: 22px; }
   .field { height: 52px; padding: 0 4px 0 38px; font-size: 16px; }
   .field::-webkit-search-cancel-button { display: none; }

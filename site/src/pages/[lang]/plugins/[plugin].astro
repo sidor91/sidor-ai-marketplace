@@ -1,8 +1,9 @@
 ---
-import { readCatalog, readPluginDetails, readPluginExecutions, readPluginReadmes } from "../../../catalog.ts";
+import { readCatalog, readPluginDependencies, readPluginDetails, readPluginExecutions, readPluginReadmes } from "../../../catalog.ts";
 import BundleButton from "../../../components/BundleButton.astro";
 import ComponentList from "../../../components/ComponentList.astro";
 import Contents from "../../../components/Contents.astro";
+import DependencyList from "../../../components/DependencyList.astro";
 import ExecutionBlock from "../../../components/ExecutionBlock.astro";
 import Icon from "../../../components/Icon.astro";
 import InstallBlock from "../../../components/InstallBlock.astro";
@@ -10,13 +11,14 @@ import Layout from "../../../components/Layout.astro";
 import Readme from "../../../components/Readme.astro";
 import { fill, type Lang, LANGUAGES, localize, messagesFor } from "../../../i18n/index.ts";
 import { README_ID } from "../../../indexer/readme.ts";
-import { codeUrl, searchHref } from "../../../links.ts";
+import { codeUrl, pluginHref, searchHref } from "../../../links.ts";
 
 export function getStaticPaths() {
   const { artifacts, commit, marketplace } = readCatalog();
   const details = readPluginDetails();
   const readmes = readPluginReadmes();
   const executions = readPluginExecutions();
+  const allDependencies = readPluginDependencies();
   return artifacts
     .filter(({ type }) => type === "plugin")
     .flatMap((plugin) => {
@@ -24,12 +26,17 @@ export function getStaticPaths() {
       if (!own) throw new Error(`index.json is out of date: run "npm run index" with the same CATALOG_ROOT (no plugin "${plugin.name}")`);
       const components = artifacts.filter((artifact) => artifact.plugin === plugin.name && artifact !== plugin);
       const readme = readmes.get(plugin.name)?.html;
-      const props = { plugin, components, details: own, execution: executions.get(plugin.name), readme, commit, marketplace };
+      const dependencies = (allDependencies.get(plugin.name) ?? []).map((dependency) => ({
+        ...dependency,
+        execution: dependency.marketplace === undefined ? executions.get(dependency.name) : undefined,
+      }));
+      const execution = executions.get(plugin.name);
+      const props = { plugin, components, details: own, execution, dependencies, readme, commit, marketplace };
       return Object.keys(LANGUAGES).map((lang) => ({ params: { lang, plugin: plugin.name }, props }));
     });
 }
 
-const { plugin, components, details, execution, readme, commit, marketplace } = Astro.props;
+const { plugin, components, details, execution, dependencies, readme, commit, marketplace } = Astro.props;
 const { repo } = marketplace;
 const lang = Astro.params.lang as Lang;
 const messages = messagesFor(lang);
@@ -37,6 +44,13 @@ const text = messages.plugin;
 const description = localize(plugin.description, lang);
 const { version, revision, category, tags } = plugin;
 const { source, examples, author, license, changelog } = details;
+
+const together = dependencies.filter(({ marketplace }) => marketplace === undefined);
+const elsewhere = dependencies.filter(({ marketplace }) => marketplace !== undefined);
+const linked = dependencies.map((dependency) => ({
+  ...dependency,
+  href: dependency.marketplace === undefined ? pluginHref(lang, dependency.name) : undefined,
+}));
 
 /** In UTC, so that the same commit gives the same page everywhere. */
 const updated =
@@ -134,9 +148,27 @@ const hasContents = !source;
       <div class="plugin-sections">
         <section id="install">
           <h2>{messages.install.region}</h2>
+          {
+            elsewhere.length > 0 && (
+              <div class="install-with">
+                <h3>{messages.install.elsewhere}</h3>
+                <p>{fill(messages.install.elsewhereNote, { plugin: plugin.name })}</p>
+                <DependencyList dependencies={elsewhere} {lang} {messages} />
+              </div>
+            )
+          }
           <InstallBlock {repo} marketplace={marketplace.name} plugin={plugin.name} {messages} />
+          {
+            together.length > 0 && (
+              <div class="install-with">
+                <h3>{messages.install.together}</h3>
+                <p>{messages.install.togetherNote}</p>
+                <DependencyList dependencies={together} {lang} {messages} />
+              </div>
+            )
+          }
         </section>
-        <ExecutionBlock {execution} {messages} />
+        <ExecutionBlock {execution} dependencies={linked} {messages} />
         {
           examples.length > 0 && (
             <section id="examples">

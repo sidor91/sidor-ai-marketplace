@@ -1,3 +1,4 @@
+import { type Added, addedPlugins, isFromElsewhere } from "../bundle/dependencies.ts";
 import { isSameBundle, type Selection } from "../bundle/names.ts";
 import { settingsFragment, teamCommands } from "../bundle/output.ts";
 import { formatShared, parseShared } from "../bundle/share.ts";
@@ -21,13 +22,16 @@ export function startBundlePage(): void {
     body: byId("bundle-body"),
     heading: byId("plugins-title"),
     list: byId("bundle-list"),
+    added: byId("dependencies"),
+    addedHeading: byId("dependencies-title"),
+    addedList: byId("bundle-dependencies"),
+    elsewhere: byId("bundle-elsewhere"),
     status: byId("bundle-status"),
   };
-  const templates = new Map(
-    [...document.querySelectorAll<HTMLTemplateElement>("template[data-plugin]")].map((template) => [
-      template.dataset.plugin as string,
-      template,
-    ]),
+  const templates = templatesBy("plugin");
+  const elsewhere = templatesBy("elsewhere");
+  const dependencies = new Map(
+    [...templates].map(([plugin, { dataset }]) => [plugin, dataset.dependencies?.split(" ").filter(Boolean) ?? []]),
   );
   const known = [...templates.keys()];
   const { name, repo } = page.main.dataset as { name: string; repo: string };
@@ -86,16 +90,34 @@ export function startBundlePage(): void {
     page.body.hidden = plugins.length === 0;
     page.heading.textContent = fill(text.plugins, { count: plugins.length });
     page.list.replaceChildren(...plugins.map((plugin) => itemOf(plugin, !shared)));
+    const added = addedPlugins(plugins, dependencies);
+    showAdded(added);
 
     const outputs = {
       share: `${location.origin}${location.pathname}${formatShared(plugins)}`,
-      settings: settingsFragment(plugins, { name, repo }),
+      settings: settingsFragment([...plugins, ...added.filter((one) => !isFromElsewhere(one)).map(({ id }) => id)], { name, repo }),
       commands: teamCommands(plugins, { name, repo }),
     };
     for (const [id, output] of Object.entries(outputs)) {
       (page.body.querySelector(`[data-output=${id}]`) as HTMLElement).textContent = output;
     }
     copying.reset();
+  }
+
+  function showAdded(added: Added[]): void {
+    page.added.hidden = added.length === 0;
+    page.addedHeading.textContent = fill(text.togetherCount, { count: added.length });
+    page.addedList.replaceChildren(...added.map(addedItemOf));
+    const hideAll = (selector: string, hidden: boolean): void => {
+      for (const element of page.body.querySelectorAll<HTMLElement>(selector)) element.hidden = hidden;
+    };
+    hideAll('.contents a[href="#dependencies"]', added.length === 0);
+    // Plugins from other marketplaces are not in the settings, and the commands do not install them.
+    hideAll("[data-with-dependencies]", added.every(isFromElsewhere));
+
+    const first = added.filter(isFromElsewhere).map(({ id }) => id);
+    page.elsewhere.hidden = first.length === 0;
+    (page.elsewhere.querySelector("span") as HTMLElement).textContent = fill(text.elsewhere, { names: first.join(", ") });
   }
 
   function showShared(plugins: string[], mine: string[]): void {
@@ -120,8 +142,27 @@ export function startBundlePage(): void {
   }
 
   function itemOf(plugin: string, canRemove: boolean): Node {
-    const item = (templates.get(plugin) as HTMLTemplateElement).content.cloneNode(true) as DocumentFragment;
+    const item = copyOf(templates.get(plugin));
     if (!canRemove) item.querySelector("[data-bundle-plugin]")?.remove();
     return item;
   }
+
+  function addedItemOf({ id, neededBy }: Added): Node {
+    const item = copyOf(templates.get(id) ?? elsewhere.get(id));
+    item.querySelector("[data-bundle-plugin]")?.remove();
+    const reason = item.querySelector("[data-needed-by]") as HTMLElement;
+    reason.hidden = false;
+    reason.textContent = fill(text.neededBy, { names: neededBy.join(", ") });
+    return item;
+  }
+}
+
+/** The templates of the page by the value of their `data-` attribute. */
+function templatesBy(key: "plugin" | "elsewhere"): Map<string, HTMLTemplateElement> {
+  const all = document.querySelectorAll<HTMLTemplateElement>(`template[data-${key}]`);
+  return new Map([...all].map((template) => [template.dataset[key] as string, template]));
+}
+
+function copyOf(template: HTMLTemplateElement | undefined): DocumentFragment {
+  return (template as HTMLTemplateElement).content.cloneNode(true) as DocumentFragment;
 }

@@ -1,0 +1,5 @@
+{
+  "name": "shared-rules",
+  "version": "1.2.0",
+  "description": "Rules that other plugins use"
+}

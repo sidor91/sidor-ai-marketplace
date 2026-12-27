@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type PluginExecution, readExecutions } from "../../src/indexer/execution.ts";
+import { type PluginExecution, readExecutions, runsNothing } from "../../src/indexer/execution.ts";
 import { forDisplay } from "../../src/indexer/secrets.ts";
 import type { JsonObject } from "../../src/indexer/types.ts";
 import { type Files, FULL_FIXTURE, makeMarket, makePlugin, markdown } from "../helpers/market.ts";
@@ -305,6 +305,9 @@ describe("readExecutions", () => {
   it("has nothing for a plugin without executable parts, and skips external plugins", () => {
     expect(readExecutions(FULL_FIXTURE).get("test-tools")).toEqual(NOTHING);
     expect(readExecutions(FULL_FIXTURE).has("remote-tools")).toBe(false);
+    expect(runsNothing(NOTHING)).toBe(true);
+    expect(runsNothing(full())).toBe(false);
+    expect(runsNothing({ ...NOTHING, statusLine: "echo" })).toBe(false);
     expect(readExecutions(makeMarket([])).size).toBe(0);
   });
 

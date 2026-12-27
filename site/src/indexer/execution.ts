@@ -124,6 +124,10 @@ export function readExecution(plugin: PluginSource): PluginExecution {
   };
 }
 
+export function runsNothing(execution: PluginExecution): boolean {
+  return Object.values(execution).every((found) => found === undefined || (Array.isArray(found) && found.length === 0));
+}
+
 function readHandlers({ event, matcher, handlers, path }: HookGroup, component?: string): HookRun[] {
   return handlers.map((handler) => {
     const field = `hooks.${event}`;

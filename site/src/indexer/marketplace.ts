@@ -7,7 +7,7 @@ import { expectObject, expectText, isObject, parseJson } from "./values.ts";
 export const MARKETPLACE_PATH = ".claude-plugin/marketplace.json";
 
 /** The catalog offers commands with these names to paste into a shell, so nothing else is allowed. */
-const NAME = /^[A-Za-z0-9][\w.-]*$/;
+export const NAME = /^[A-Za-z0-9][\w.-]*$/;
 
 export interface PluginEntry {
   name: string;

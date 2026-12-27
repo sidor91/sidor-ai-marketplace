@@ -1,0 +1,48 @@
+{
+  "name": "fixture-market",
+  "description": "Marketplace whose plugins need each other, used by the catalog tests",
+  "owner": {
+    "name": "Fixture Author"
+  },
+  "plugins": [
+    {
+      "name": "team-flow",
+      "source": "./plugins/team-flow"
+    },
+    {
+      "name": "docs-flow",
+      "source": "./plugins/docs-flow"
+    },
+    {
+      "name": "review-agent",
+      "source": "./plugins/review-agent"
+    },
+    {
+      "name": "shared-rules",
+      "source": "./plugins/shared-rules"
+    },
+    {
+      "name": "guard-hooks",
+      "source": "./plugins/guard-hooks"
+    },
+    {
+      "name": "ping-tools",
+      "source": "./plugins/ping-tools"
+    },
+    {
+      "name": "pong-tools",
+      "source": "./plugins/pong-tools"
+    },
+    {
+      "name": "remote-kit",
+      "source": {
+        "source": "github",
+        "repo": "example/remote-kit"
+      },
+      "description": "Kit kept in another repository",
+      "dependencies": [
+        "guard-hooks"
+      ]
+    }
+  ]
+}

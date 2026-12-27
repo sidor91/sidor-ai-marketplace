@@ -1,0 +1,20 @@
+{
+  "name": "team-flow",
+  "version": "1.2.0",
+  "description": "Leads a change from the plan to the review",
+  "dependencies": [
+    {
+      "name": "review-agent",
+      "version": "^1.0.0"
+    },
+    {
+      "name": "shared-rules",
+      "version": ">=1.2.0 <2.0.0"
+    },
+    {
+      "name": "audit-log",
+      "marketplace": "other-market",
+      "version": "~2.1.0"
+    }
+  ]
+}

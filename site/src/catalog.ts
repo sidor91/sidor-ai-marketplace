@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { publicDir, root } from "astro:config/server";
+import { type Dependency, readDependencies } from "./indexer/dependencies.ts";
 import { type PluginDetails, readDetails } from "./indexer/details.ts";
 import { type PluginExecution, readExecutions } from "./indexer/execution.ts";
 import { type Readme, readReadmes } from "./indexer/readme.ts";
@@ -23,6 +24,11 @@ export function readPluginDetails(): Map<string, PluginDetails> {
 /** What each plugin of this repository runs. Reads the same marketplace as `npm run index`. */
 export function readPluginExecutions(): Map<string, PluginExecution> {
   return readExecutions(catalogRoot());
+}
+
+/** What is installed together with each plugin. Reads the same marketplace as `npm run index`. */
+export function readPluginDependencies(): Map<string, Dependency[]> {
+  return readDependencies(catalogRoot());
 }
 
 /** READMEs of the plugins as HTML. Reads the same marketplace as `npm run index`. */

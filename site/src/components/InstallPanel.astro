@@ -1,15 +1,23 @@
 ---
-import type { Messages } from "../i18n/index.ts";
+import { fill, type Messages } from "../i18n/index.ts";
+import { type Dependency, dependencyId } from "../indexer/dependencies.ts";
 import Icon from "./Icon.astro";
 import InstallBlock from "./InstallBlock.astro";
 
 interface Props {
   repo: string;
   marketplace: string;
+  dependencies: Map<string, Dependency[]>;
   messages: Messages;
 }
 
-const { repo, marketplace, messages } = Astro.props;
+const { repo, marketplace, dependencies, messages } = Astro.props;
+const text = messages.install;
+const notes = [...dependencies].map(([plugin, all]) => {
+  const names = (isElsewhere: boolean): string =>
+    all.filter(({ marketplace }) => (marketplace !== undefined) === isElsewhere).map(dependencyId).join(", ");
+  return { plugin, elsewhere: names(true), together: names(false) };
+});
 ---
 
 {/* One for all cards of the search page; InstallPanel.ts fills it and opens it. */}
@@ -25,6 +33,14 @@ const { repo, marketplace, messages } = Astro.props;
     <div class="install-about">
       <h2 id="install-title"></h2>
       <p id="install-whole"></p>
+      {
+        notes.map(({ plugin, elsewhere, together }) => (
+          <div class="install-notes" data-dependencies-of={plugin} hidden>
+            {elsewhere !== "" && <p>{fill(text.elsewhereList, { names: elsewhere })}</p>}
+            {together !== "" && <p>{fill(text.togetherList, { names: together })}</p>}
+          </div>
+        ))
+      }
       <a id="install-execution" class="link">{messages.execution.title}</a>
     </div>
     <InstallBlock {repo} {marketplace} {messages} />
