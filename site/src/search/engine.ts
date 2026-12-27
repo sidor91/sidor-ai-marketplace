@@ -48,18 +48,36 @@ const MIN_PARTIAL_SHARE = 1 / 3;
 /** Shorter words match only as a whole: "go" must not find "goal". */
 const MIN_PREFIX_LENGTH = 3;
 
+/** Artifacts added to the index at once: a few milliseconds of work, also on a phone. */
+const STEP = 5;
+
 type WordMatches = Map<string, { score: number; terms: string[] }>;
 
 export function createSearch(artifacts: Artifact[]): Search {
-  const byId = new Map(artifacts.map((artifact) => [artifact.id, artifact]));
-  const index = new MiniSearch<Artifact>({
+  const index = emptyIndex();
+  index.addAll(artifacts);
+  return searchIn(index, artifacts);
+}
+
+/** The same, but in steps: a large catalog must not stop the page while the user is typing. */
+export async function createSearchInSteps(artifacts: Artifact[]): Promise<Search> {
+  const index = emptyIndex();
+  await index.addAllAsync(artifacts, { chunkSize: STEP });
+  return searchIn(index, artifacts);
+}
+
+function emptyIndex(): MiniSearch<Artifact> {
+  return new MiniSearch<Artifact>({
     fields: FIELDS,
     extractField: (artifact, field) => fieldText(artifact, field),
     tokenize,
     processTerm: (term) => term,
     searchOptions: { boost: WEIGHTS, combineWith: "AND", bm25: BM25 },
   });
-  index.addAll(artifacts);
+}
+
+function searchIn(index: MiniSearch<Artifact>, artifacts: Artifact[]): Search {
+  const byId = new Map(artifacts.map((artifact) => [artifact.id, artifact]));
 
   return (text, filters = {}, options = {}) => {
     const chosen = filters.types?.length ? filters.types : undefined;
@@ -139,7 +157,8 @@ function rank(words: WordMatches[], byId: Map<string, Artifact>, filters: Filter
   return { hits, partial: hits.length < ENOUGH_HITS ? partial.sort(byScore) : [] };
 }
 
-function browse(artifacts: Artifact[], filters: Filters): Hit[] {
+/** The list without a query: all plugins, or the artifacts of the chosen types. */
+export function browse(artifacts: Artifact[], filters: Filters): Hit[] {
   const types: ArtifactType[] = filters.types?.length ? filters.types : ["plugin"];
   return artifacts
     .filter((artifact) => passes(artifact, { ...filters, types }))

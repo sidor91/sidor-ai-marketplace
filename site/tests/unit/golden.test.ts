@@ -1,8 +1,9 @@
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { createSearch } from "../../src/search/engine.ts";
-import { generateLarge } from "../fixtures/generate-large.ts";
 import { goldenArtifacts } from "../fixtures/golden-catalog.ts";
+import { LARGE_COUNT, largeMarket } from "../fixtures/large-market.ts";
+import { index, writeMarket } from "../helpers/market.ts";
 import golden from "./golden.json" with { type: "json" };
 
 const artifacts = goldenArtifacts();
@@ -34,12 +35,12 @@ describe("golden queries", () => {
 });
 
 describe("500 artifacts", () => {
-  const large = generateLarge(artifacts, 500);
+  const large = index(writeMarket(largeMarket())).artifacts;
 
-  it("are a realistic load", () => {
-    expect(new Set(large.map((artifact) => artifact.id)).size).toBe(500);
-    // The limit for index.json is 1 MB; a much smaller catalog would prove nothing.
-    expect(gzipSync(JSON.stringify(large)).length).toBeGreaterThan(500_000);
+  it("weigh as much as the real plugins", () => {
+    expect(large).toHaveLength(LARGE_COUNT);
+    // The real ones take about 1900 bytes each; a much smaller catalog would prove nothing.
+    expect(gzipSync(JSON.stringify(large)).length / LARGE_COUNT).toBeGreaterThan(1800);
   });
 
   it("are searched within 100 ms, 95th percentile", () => {

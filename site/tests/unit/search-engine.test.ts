@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Artifact } from "../../src/indexer/types.ts";
-import { createSearch, type SearchResult } from "../../src/search/engine.ts";
+import { createSearch, createSearchInSteps, type SearchResult } from "../../src/search/engine.ts";
 import { FULL_FIXTURE, index } from "../helpers/market.ts";
 
 const artifact = (name: string, fields: Partial<Artifact> = {}): Artifact => ({
@@ -32,6 +32,12 @@ describe("acceptance queries", () => {
   it("finds code-review by a misspelled word", () => {
     expect(names(full("reveiw").hits)).toContain("code-review");
   });
+});
+
+it("gives the same results when it is built in steps", async () => {
+  const { artifacts } = index(FULL_FIXTURE);
+  const inSteps = await createSearchInSteps(artifacts);
+  for (const query of ["мені треба скіл для рев'ю коду", "reveiw", ""]) expect(inSteps(query)).toEqual(full(query));
 });
 
 describe("ranking", () => {

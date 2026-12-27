@@ -93,7 +93,7 @@ const STATES: State[] = [
     name: "the catalog did not load",
     async open(page, lang) {
       await page.route("**/index.json", (route) => route.abort());
-      await openSearch(page, {}, lang);
+      await openSearch(page, { q: "review" }, lang);
       await expect(page.locator("#results").getByRole("button")).toBeVisible();
     },
   },

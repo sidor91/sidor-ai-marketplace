@@ -1,6 +1,6 @@
 import { fill, messagesFor } from "../i18n/index.ts";
-import type { ArtifactType, CatalogIndex } from "../indexer/types.ts";
-import { createSearch, type Hit, type Search, type SearchResult } from "../search/engine.ts";
+import type { Artifact, ArtifactType, CatalogIndex } from "../indexer/types.ts";
+import { browse, createSearchInSteps, type Hit, type Search, type SearchResult } from "../search/engine.ts";
 import { tokenize } from "../search/normalize.ts";
 import {
   formatState,
@@ -56,6 +56,9 @@ export function startSearchPage(): void {
     (card?.querySelector("button") ?? page.heading).focus();
   });
 
+  /** Comes with the page, so that the first list does not wait for the index. */
+  const plugins = JSON.parse(page.results.dataset.plugins as string) as Artifact[];
+
   let phase: Phase = "loading";
   let search: Search | undefined;
   let state = parseState(location.search, filters.facets);
@@ -88,13 +91,14 @@ export function startSearchPage(): void {
       const response = await fetch(page.results.dataset.index as string);
       if (!response.ok) throw new Error(`The index is not available: ${response.status}`);
       const index = (await response.json()) as CatalogIndex;
-      search = createSearch(index.artifacts);
+      search = await createSearchInSteps(index.artifacts);
       phase = "ready";
     } catch (error) {
       console.error(error);
       phase = "failed";
     }
-    render();
+    // The list of plugins is already complete. Drawing it again would take the focus from a card.
+    if (!listPlugins()) render();
   }
 
   function retry(): void {
@@ -161,9 +165,18 @@ export function startSearchPage(): void {
     return true;
   }
 
+  /** What the page can show without the index. */
+  function listPlugins(): SearchResult | undefined {
+    const { text, types, categories, tags } = state;
+    if (types.length > 0 || tokenize(text).length > 0) return undefined;
+    return { hits: browse(plugins, { categories, tags }), partial: [], types: [], typesDropped: false };
+  }
+
   function render(): void {
     const { text, types, categories, tags, dropped } = state;
-    const result = search?.(text, { types, categories, tags }, { typeFilter: dropped.length === 0 });
+    const result = search
+      ? search(text, { types, categories, tags }, { typeFilter: dropped.length === 0 })
+      : listPlugins();
     queryTypes = result && !result.typesDropped ? result.types : [];
     const selected = GROUPS.flatMap((group) => state[group].map((value) => ({ group, value: value as string })));
     const labels = selected.map(({ group, value }) => filters.labelOf(group, value));
@@ -206,8 +219,9 @@ export function startSearchPage(): void {
 
   function renderResults(result: SearchResult | undefined, nothing: boolean, labels: string[]): void {
     const current = ++drawing;
-    page.results.setAttribute("aria-busy", String(phase === "loading"));
-    if (phase === "loading") return page.results.replaceChildren(...skeleton);
+    const isWaiting = !result && phase === "loading";
+    page.results.setAttribute("aria-busy", String(isWaiting));
+    if (isWaiting) return page.results.replaceChildren(...skeleton);
     if (!result) {
       return page.results.replaceChildren(
         h(
@@ -253,8 +267,7 @@ export function startSearchPage(): void {
   }
 
   function headingFor(result: SearchResult | undefined, hasFilters: boolean): string {
-    if (phase === "loading") return messages.results.loading;
-    if (!result) return messages.results.failed;
+    if (!result) return phase === "loading" ? messages.results.loading : messages.results.failed;
     const count = result.hits.length;
     if (count === 0) return result.partial.length > 0 ? messages.results.noFullMatches : messages.nothing.title;
     const isWholeCatalog = !hasFilters && tokenize(state.text).length === 0;

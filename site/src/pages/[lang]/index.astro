@@ -15,6 +15,10 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Lang;
 const messages = messagesFor(lang);
 const catalog = readCatalog();
+/** What a card shows; the rest of the data is only in index.json. */
+const plugins = catalog.artifacts
+  .filter(({ type }) => type === "plugin")
+  .map(({ revision, version, keywords, ...plugin }) => ({ ...plugin, keywords: [], body: "" }));
 const repository = `https://github.com/${REPO}`;
 ---
 
@@ -53,7 +57,7 @@ const repository = `https://github.com/${REPO}`;
               </button>
               <div id="chips" class="chips" />
             </div>
-            <div id="results" data-index={`${BASE_PATH}index.json`} aria-busy="true">
+            <div id="results" data-index={`${BASE_PATH}index.json`} data-plugins={JSON.stringify(plugins)} aria-busy="true">
               <div class="cards" aria-hidden="true">
                 {[0, 1, 2, 3].map(() => (
                   <div class="skeleton">

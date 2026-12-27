@@ -36,7 +36,8 @@ export interface CatalogIndex {
 
 export type JsonObject = Record<string, unknown>;
 
-export const MAX_BODY_LENGTH = 20_000;
+/** Keeps index.json of 500 artifacts under 1 MB after gzip, see scripts/check-size.ts. */
+export const MAX_BODY_LENGTH = 6000;
 
 /** A problem in the marketplace content. Always names the file to fix. */
 export class IndexError extends Error {

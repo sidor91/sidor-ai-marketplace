@@ -90,8 +90,39 @@ test("a long list is drawn completely", async ({ page }) => {
     const copies = Array.from({ length: 100 }, (_, i) => ({ ...plugin, id: `copy-${i}`, name: `copy-${i}` }));
     await route.fulfill({ json: { ...index, artifacts: [...index.artifacts, ...copies] } });
   });
-  await openSearch(page);
+  await openSearch(page, { type: "plugin" });
   await expect(cards(page)).toHaveCount(103);
+});
+
+test("the list of plugins does not wait for the index and is not drawn again", async ({ page }) => {
+  let send = (): void => undefined;
+  const sent = new Promise<void>((resolve) => (send = resolve));
+  await page.route("**/index.json", async (route) => {
+    await sent;
+    await route.continue();
+  });
+  await openSearch(page, { category: "quality" });
+  await expect(names(page)).toHaveText(["review-tools"]);
+  const card = cards(page).getByRole("button").first();
+  await card.focus();
+
+  send();
+  await page.waitForResponse("**/index.json");
+  // Time to build the search, after which the page used to draw the list again.
+  await page.waitForTimeout(300);
+  await expect(card).toBeFocused();
+  await field(page).fill(CODE_REVIEW);
+  await expect(names(page).first()).toHaveText("code-review");
+});
+
+test("without the index the plugins can still be opened", async ({ page }) => {
+  await page.route("**/index.json", (route) => route.abort());
+  await openSearch(page);
+  await expect(heading(page)).toHaveText("Усі плагіни: 3");
+  await filter(page, "Скіл").check();
+  await expect(heading(page)).toHaveText("Не вдалося завантажити каталог");
+  await filter(page, "Скіл").uncheck();
+  await expect(cards(page)).toHaveCount(3);
 });
 
 test("when the catalog does not load, the query stays and the user can try again", async ({ page }) => {

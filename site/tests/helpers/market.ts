@@ -24,13 +24,18 @@ export function writeFiles(root: string, files: Files): void {
   }
 }
 
-export function makeMarket(plugins: unknown[], files: Files = {}): string {
+/** Writes the files to a new temporary folder. */
+export function writeMarket(files: Files): string {
   const root = mkdtempSync(join(tmpdir(), "catalog-"));
-  writeFiles(root, {
+  writeFiles(root, files);
+  return root;
+}
+
+export function makeMarket(plugins: unknown[], files: Files = {}): string {
+  return writeMarket({
     ".claude-plugin/marketplace.json": { name: "test-market", owner: { name: "T" }, plugins },
     ...files,
   });
-  return root;
 }
 
 /** A marketplace with one plugin, `demo`. File paths are relative to the plugin. */

@@ -14,7 +14,8 @@
     "test": "vitest run",
     "index": "node src/indexer/cli.ts",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "node tests/e2e/build.ts && playwright test"
+    "test:e2e": "node tests/e2e/build.ts && playwright test",
+    "test:perf": "node tests/perf/build.ts && node scripts/check-size.ts .e2e/large/sidor-ai-marketplace && lhci autorun"
   },
   "dependencies": {
     "astro": "7.5.3",
@@ -27,6 +28,7 @@
     "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
+    "@lhci/cli": "0.18.0",
     "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",
     "@vitest/coverage-v8": "5.1.2",
