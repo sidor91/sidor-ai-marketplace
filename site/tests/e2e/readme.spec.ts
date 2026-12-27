@@ -72,7 +72,8 @@ test.describe("a hostile README", () => {
     // An empty answer keeps the page open when <meta http-equiv="refresh"> tries to leave it.
     await page.route("https://tracker.example/**", (route) => route.fulfill({ status: 204 }));
     await openPlugin(page, "hostile-tools");
-    await page.setContent(readFileSync(HOSTILE_README, "utf8"));
+    // In Firefox this page never finishes loading.
+    await page.setContent(readFileSync(HOSTILE_README, "utf8"), { waitUntil: "commit" });
     await expect.poll(() => attacks(page)).toEqual(expect.arrayContaining(["script", "onerror", "inline svg", "ontoggle"]));
     await page.getByText("html link", { exact: true }).dispatchEvent("click");
     await expect.poll(() => attacks(page)).toEqual(expect.arrayContaining(["onclick", "html link"]));

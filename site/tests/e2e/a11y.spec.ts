@@ -280,7 +280,8 @@ async function walk(page: Page): Promise<void> {
     getSelection()?.removeAllRanges();
     scrollTo(0, 0);
   });
-  const expected = await page.locator("a[href], button, input, summary, [tabindex='0']").evaluateAll(
+  const controls = "a[href], button, input, summary, [tabindex='0']";
+  const expected = await page.locator(controls).evaluateAll(
     (all, isModal) =>
       all.filter(
         (element) =>
@@ -293,16 +294,15 @@ async function walk(page: Page): Promise<void> {
   const reached = new Set<string>();
   for (let i = 0; i < expected * 2 + 5 && reached.size < expected; i++) {
     await page.keyboard.press(tabKey(page));
-    const id = await page.evaluate(() => {
+    await expectVisibleFocus(page);
+    const id = await page.evaluate((controls) => {
       const element = document.activeElement as HTMLElement | null;
-      if (!element || element === document.body || element === document.documentElement) return undefined;
+      // The focus is in the browser itself, or on a box that scrolls: Firefox stops there too.
+      if (!element?.matches(controls)) return undefined;
       element.dataset.stop ??= String(document.querySelectorAll("[data-stop]").length);
       return element.dataset.stop;
-    });
-    // The focus is in the browser itself.
-    if (id === undefined) continue;
-    reached.add(id);
-    await expectVisibleFocus(page);
+    }, controls);
+    if (id !== undefined) reached.add(id);
   }
   expect(reached.size).toBe(expected);
 }

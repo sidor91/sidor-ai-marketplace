@@ -55,6 +55,12 @@ export function connectInstallPanel(
   new ResizeObserver(() => {
     document.documentElement.style.scrollPaddingBottom = `${panel.offsetHeight}px`;
   }).observe(panel);
+  // Firefox does not scroll to an element that it sees behind the panel. A click must not move
+  // the page, so this is only for the keyboard.
+  document.addEventListener("focusin", ({ target }) => {
+    if (panel.hidden || !(target instanceof Element) || panel.contains(target)) return;
+    if (target.matches(":focus-visible")) target.scrollIntoView({ block: "nearest" });
+  });
 
   return { open };
 }

@@ -85,7 +85,8 @@ test("every card leads to a place that exists", async ({ page }) => {
   for (const link of links) {
     const response = await page.goto(link);
     // Null: only the part after "#" is different, so the page stays.
-    if (response) expect(response.status(), link).toBe(200);
+    // 304: the browser has the page already.
+    if (response) expect([200, 304], link).toContain(response.status());
     await expect(page.locator(":target"), link).toHaveCount(new URL(link).hash ? 1 : 0);
   }
 });
