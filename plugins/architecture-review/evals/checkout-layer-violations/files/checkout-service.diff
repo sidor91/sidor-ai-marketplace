@@ -1,0 +1,33 @@
+diff --git a/src/modules/checkout/application/checkout.ts b/src/modules/checkout/application/checkout.ts
+index a828527..a3fa593 100644
+--- a/src/modules/checkout/application/checkout.ts
++++ b/src/modules/checkout/application/checkout.ts
+@@ -1,8 +1,12 @@
+ import { priceOrder } from '../domain/checkout.js';
++import { PgCheckoutRepository } from '../infrastructure/pg-checkout-repository.js';
+ 
+ export class CheckoutService {
++  private repo = new PgCheckoutRepository();
++
+   async checkout(order: { id: string; total: number }) {
+     const price = priceOrder(order);
++    await this.repo.save(order.id, price);
+     return { price };
+   }
+ }
+diff --git a/src/modules/checkout/domain/checkout.ts b/src/modules/checkout/domain/checkout.ts
+index ff29751..9a36800 100644
+--- a/src/modules/checkout/domain/checkout.ts
++++ b/src/modules/checkout/domain/checkout.ts
+@@ -1,8 +1,10 @@
++import type { FastifyReply } from 'fastify';
++
+ export interface CheckoutOrder {
+   id: string;
+   total: number;
+ }
+ 
+-export function priceOrder(order: CheckoutOrder): number {
++export function priceOrder(order: CheckoutOrder, reply?: FastifyReply): number {
+   return order.total;
+ }

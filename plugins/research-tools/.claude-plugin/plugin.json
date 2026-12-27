@@ -1,0 +1,11 @@
+{
+  "name": "research-tools",
+  "version": "1.0.0",
+  "description": "Read-only research agent that answers a concrete question about a repository or outside sources with evidence",
+  "author": {
+    "name": "Serhii Sydorenko"
+  },
+  "repository": "https://github.com/sidor91/sidor-ai-marketplace",
+  "license": "MIT",
+  "keywords": ["research", "investigation", "evidence", "agent"]
+}

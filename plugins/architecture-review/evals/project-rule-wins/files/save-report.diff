@@ -1,0 +1,15 @@
+diff --git a/src/modules/reports/application/create-report.ts b/src/modules/reports/application/create-report.ts
+index 6a73d4d..f8d456a 100644
+--- a/src/modules/reports/application/create-report.ts
++++ b/src/modules/reports/application/create-report.ts
+@@ -1,5 +1,8 @@
+ import { buildReport, type Report } from '../domain/report.js';
++import { ReportRepository } from '../infrastructure/report-repository.js';
+ 
+-export function createReport(month: string, amountsCents: number[]): Report {
+-  return buildReport(month, amountsCents);
++export async function createReport(month: string, amountsCents: number[]): Promise<Report> {
++  const report = buildReport(month, amountsCents);
++  await new ReportRepository().save(report);
++  return report;
+ }
