@@ -4,5 +4,11 @@
   "owner": {
     "name": "Serhii Sydorenko"
   },
-  "plugins": []
+  "plugins": [
+    {
+      "name": "engineering-paved-path",
+      "source": "./plugins/engineering-paved-path",
+      "description": "Shared engineering knowledge for TypeScript projects: React, Fastify, Drizzle, PostgreSQL, Zod, architecture, testing and security"
+    }
+  ]
 }
