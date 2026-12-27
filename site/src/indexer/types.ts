@@ -17,6 +17,8 @@ export interface Artifact {
   /** Tags of the marketplace entry; components inherit them from their plugin. */
   tags: string[];
   category?: string;
+  /** Set only for plugins stored in this repository, if plugin.json has it. */
+  version?: string;
   /** Set only for plugins stored in this repository. */
   revision?: Revision;
   /** Plain text, at most MAX_BODY_LENGTH characters. */

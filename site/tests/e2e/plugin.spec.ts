@@ -25,6 +25,11 @@ test.describe("without JavaScript", () => {
     await expect(fact(page, "Теги")).toHaveText("review, git");
     await expect(fact(page, "Автор")).toHaveText("Fixture Author");
     await expect(fact(page, "Ліцензія")).toHaveText("MIT");
+    await expect(fact(page, "Версія")).toHaveText("1.2.0 · список змін");
+    await expect(fact(page, "Версія").getByRole("link")).toHaveAttribute(
+      "href",
+      new RegExp(`^${REPOSITORY}/blob/[\\da-f]{40}/plugins/review-tools/CHANGELOG\\.md$`),
+    );
     await expect(fact(page, "Оновлено")).toHaveText(/^\d{1,2} \p{L}+ \d{4} · [\da-f]{7}$/u);
     await expect(fact(page, "Код").getByRole("link")).toHaveAttribute(
       "href",
@@ -91,6 +96,14 @@ test("the card of a component also leads to its plugin", async ({ page }) => {
   await expect(page).toHaveURL(/\/uk\/plugins\/review-tools\/$/);
 });
 
+test("a version without a changelog has no link, and without a version there is no line", async ({ page }) => {
+  await openPlugin(page, "test-tools");
+  await expect(fact(page, "Версія")).toHaveText("0.1.0");
+  await expect(fact(page, "Версія").getByRole("link")).toHaveCount(0);
+  await openPlugin(page, "remote-tools");
+  await expect(page.getByText("Версія:")).toHaveCount(0);
+});
+
 test("an external plugin explains why it has no components", async ({ page }) => {
   await openPlugin(page, "remote-tools");
   await expect(page.getByRole("heading", { name: "Зовнішнє джерело, вміст не проаналізовано" })).toBeVisible();
@@ -108,6 +121,7 @@ test("the other language opens the same plugin", async ({ page }) => {
   await page.getByRole("link", { name: "English" }).click();
   await expect(page).toHaveURL(/\/en\/plugins\/review-tools\/$/);
   await expect(page.locator("#examples").getByRole("listitem")).toHaveText(["“Review my changes”"]);
+  await expect(fact(page, "Version")).toHaveText("1.2.0 · changelog");
   await expect(fact(page, "Updated")).toHaveText(/^\p{L}+ \d{1,2}, \d{4} · [\da-f]{7}$/u);
   await expect(page.locator("#skill-code-review")).toContainText("Reviews a diff for correctness bugs.");
 });

@@ -25,8 +25,8 @@ const lang = Astro.params.lang as Lang;
 const messages = messagesFor(lang);
 const text = messages.plugin;
 const description = localize(plugin.description, lang);
-const { revision, category, tags } = plugin;
-const { source, examples, author, license } = details;
+const { version, revision, category, tags } = plugin;
+const { source, examples, author, license, changelog } = details;
 
 /** In UTC, so that the same commit gives the same page everywhere. */
 const updated =
@@ -71,6 +71,14 @@ const hasContents = sections.length > 1;
             <div>
               <dt>{text.author}:</dt>
               <dd>{author}</dd>
+            </div>
+          )
+        }
+        {
+          version !== undefined && (
+            <div>
+              <dt>{text.version}:</dt>
+              <dd>{version}{changelog !== undefined && <> · <a class="link" href={codeUrl(repo, commit, "blob", changelog)}>{text.changelog}</a></>}</dd>
             </div>
           )
         }

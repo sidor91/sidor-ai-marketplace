@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { type Example, readExamples } from "./catalog-metadata.ts";
 import { MARKETPLACE_PATH, type PluginEntry, readMarketplace } from "./marketplace.ts";
 import { readSource } from "./source.ts";
@@ -9,6 +11,8 @@ export interface PluginDetails {
   author?: string;
   license?: string;
   examples: Example[];
+  /** Path of CHANGELOG.md in the repository, if the plugin has one. */
+  changelog?: string;
   /** Set only for a plugin from an external source. */
   source?: ExternalSource;
 }
@@ -37,12 +41,14 @@ function detailsOf(root: string, { name, dir, data }: PluginEntry): PluginDetail
 
   const path = `${dir}/.claude-plugin/plugin.json`;
   const manifest = parseJson(readSource(root, path).text, path);
+  const changelog = `${dir}/CHANGELOG.md`;
   const metadata = expectObject(manifest.metadata ?? {}, path, "metadata");
   const catalog = expectObject(metadata.catalog ?? {}, path, "metadata.catalog");
   return {
     author: own.author ?? authorOf(manifest.author, path, "author"),
     license: optionalText(manifest.license, path, "license") ?? own.license,
     examples: readExamples(catalog.examples, path),
+    changelog: existsSync(join(root, changelog)) ? changelog : undefined,
   };
 }
 

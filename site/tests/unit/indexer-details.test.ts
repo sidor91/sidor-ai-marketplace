@@ -14,6 +14,7 @@ describe("readDetails", () => {
         author: "Fixture Author",
         license: "MIT",
         examples: [{ uk: "Зроби рев'ю моїх змін", en: "Review my changes" }],
+        changelog: "plugins/review-tools/CHANGELOG.md",
       },
       "test-tools": { author: "Fixture Author", license: "MIT", examples: [] },
       "remote-tools": {

@@ -10,6 +10,8 @@ import { type Artifact, type CatalogIndex, IndexError, type JsonObject } from ".
 import { expectText, optionalText, parseJson, textList, unique } from "./values.ts";
 
 const MANIFEST = ".claude-plugin/plugin.json";
+/** The same rule as in scripts/check-plugins.mjs. */
+const SEMVER = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$/;
 
 export interface BuildOptions {
   /** Directory of the marketplace to index. */
@@ -48,6 +50,7 @@ function readPlugin(root: string, entry: PluginEntry, dir: string, history: Hist
   const plugin: Artifact = {
     ...describePlugin(entry, manifest, manifestPath),
     path: dir,
+    version: readVersion(manifest.version, manifestPath),
     revision: history.revisionOf(dir),
     body: tree.files.has("README.md") ? toPlainText(tree.read("README.md").text) : "",
   };
@@ -80,6 +83,15 @@ function describePlugin({ name, data }: PluginEntry, manifest: JsonObject, path:
     body: "",
     path: MARKETPLACE_PATH,
   };
+}
+
+/** A missing version is reported by scripts/check-plugins.mjs, so it does not stop the build. */
+function readVersion(value: unknown, path: string): string | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== "string" || !SEMVER.test(value)) {
+    throw new IndexError(path, 'version must be semver, for example "1.0.0"');
+  }
+  return value;
 }
 
 function rejectDuplicates(artifacts: Artifact[]): void {

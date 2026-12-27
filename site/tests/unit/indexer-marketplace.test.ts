@@ -89,11 +89,28 @@ describe("plugins", () => {
     expect(find(makePlugin(), "demo").tags).toEqual([]);
   });
 
+  it("gives the version to the plugin, but not to its components", () => {
+    const root = makePlugin({ version: "1.2.0-beta.1+7" }, { "skills/a/SKILL.md": markdown("description: A") });
+    expect(find(root, "demo").version).toBe("1.2.0-beta.1+7");
+    expect(find(root, "demo/skill/a")).not.toHaveProperty("version");
+  });
+
+  it("does not need a version, and does not take it from the entry", () => {
+    expect(find(makePlugin({}, {}, { version: "1.0.0" }), "demo").version).toBeUndefined();
+  });
+
+  it.each(["", "1.0", "v1.0.0", "^1.0.0", " 1.0.0", 1, null])("rejects the version %j", (version) => {
+    expect(() => index(makePlugin({ version }))).toThrow(
+      /^plugins\/demo\/\.claude-plugin\/plugin\.json: version must be semver/,
+    );
+  });
+
   it("describes a plugin from an external source by its entry only", () => {
-    const root = makeMarket([{ name: "far", source: { source: "github", repo: "a/b" }, description: "Far", tags: ["t"] }]);
+    const root = makeMarket([{ name: "far", source: { source: "github", repo: "a/b" }, description: "Far", tags: ["t"], version: "1.0.0" }]);
     const [plugin, ...rest] = index(root).artifacts;
     expect(plugin).toMatchObject({ id: "far", tags: ["t"], body: "", path: ".claude-plugin/marketplace.json" });
     expect(plugin?.revision).toBeUndefined();
+    expect(plugin?.version).toBeUndefined();
     expect(rest).toEqual([]);
   });
 

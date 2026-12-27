@@ -1,5 +1,6 @@
 {
   "name": "review-tools",
+  "version": "1.2.0",
   "description": "This text is overridden by the marketplace entry",
   "author": { "name": "Fixture Author" },
   "license": "MIT",
