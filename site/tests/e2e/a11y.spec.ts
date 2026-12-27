@@ -438,6 +438,7 @@ test("without a mouse: the sections of a plugin and the other language", async (
   await page.goto(`${full}uk/gone/`);
   await tabTo(page, page.getByRole("link", { name: "Перейти до пошуку" }));
   await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/uk\/$/);
   await tabTo(page, page.getByRole("link", { name: "English" }));
   await page.keyboard.press("Enter");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
