@@ -115,5 +115,11 @@ On 2026-12-27 with Claude Code 2.1.333 on macOS, in temporary profiles:
 | From GitHub, for a project: `marketplace update` alone | Stays at `1.0.0` |
 | Then `plugin update` | `1.0.1` |
 | Return from the published `1.0.1` to `1.0.0` | `1.0.0` and its three dependencies enabled |
+| From GitHub, for a project on `1.0.0`: `marketplace update` alone, after the release of `1.1.0` | Stays at `1.0.0` |
+| Then `plugin update` | `1.1.0`, with the new rule in `spec-creator` |
+| Return from the published `1.1.0` to `1.0.0` | `1.0.0` and its three dependencies enabled, without the new rule |
+| Smoke eval after this return: `run-plan-refuses-draft` and `spec-creator-asks-about-gap`, one run each | Both score 1.00 |
 
-The version `1.1.0` existed only in a local copy of the repository and differed only in its number. Not tested yet: the work of the agents after a return.
+In the first and the third row, `1.1.0` was a test version: it existed only in a local copy of the repository and differed only in its number. The rows that name GitHub or a published version used the real releases. To start on `1.0.0` after `1.1.0` was out, the local copy of the catalog was set back to the tag `sdd-engineering--v1.0.0`.
+
+The smoke eval ran on the pinned catalog of the profile. The installed files are the same as in that catalog. Without the plugin, `spec-creator-asks-about-gap` scores 0.33, but `run-plan-refuses-draft` also scores 1.00. So only the first of them shows that the plugin works; the second shows that nothing starts by mistake. The other agents were not run after a return.
