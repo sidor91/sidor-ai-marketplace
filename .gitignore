@@ -6,6 +6,9 @@
 node_modules/
 docs/temp/
 site/.astro/
+site/.e2e/
 site/coverage/
 site/dist/
+site/playwright-report/
 site/public/index.json
+site/test-results/

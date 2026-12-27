@@ -1,5 +1,6 @@
 ---
-import { REPO } from "../config.ts";
+import { BASE_PATH, SITE_NAME } from "../config.ts";
+import { LANGUAGES } from "../i18n/index.ts";
 ---
 
 <!doctype html>
@@ -7,13 +8,20 @@ import { REPO } from "../config.ts";
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Sidor AI marketplace</title>
+    <title>{SITE_NAME}</title>
   </head>
   <body>
     <main>
-      <h1>Sidor AI marketplace</h1>
-      <p>The catalog is under construction.</p>
-      <p><a href={`https://github.com/${REPO}`}>Repository on GitHub</a></p>
+      <h1>{SITE_NAME}</h1>
+      <ul>
+        {
+          Object.entries(LANGUAGES).map(([code, name]) => (
+            <li>
+              <a href={`${BASE_PATH}${code}/`} lang={code} hreflang={code}>{name}</a>
+            </li>
+          ))
+        }
+      </ul>
     </main>
   </body>
 </html>

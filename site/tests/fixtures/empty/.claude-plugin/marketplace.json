@@ -1,0 +1,6 @@
+{
+  "name": "fixture-market",
+  "description": "Marketplace without plugins, used by the catalog tests",
+  "owner": { "name": "Fixture Author" },
+  "plugins": []
+}

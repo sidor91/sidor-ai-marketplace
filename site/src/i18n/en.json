@@ -1,0 +1,78 @@
+{
+  "tagline": "plugins for Claude Code",
+  "language": "Language",
+  "ask": "What do you need?",
+  "example": "For example: a skill for code review",
+  "noScript": "Search needs JavaScript. All plugins are also in the repository.",
+  "openRepository": "Open the repository on GitHub",
+  "types": {
+    "plugin": "Plugin",
+    "skill": "Skill",
+    "agent": "Agent",
+    "command": "Command",
+    "hook": "Hook",
+    "mcp": "MCP server"
+  },
+  "typesMissing": {
+    "plugin": "plugins",
+    "skill": "skills",
+    "agent": "agents",
+    "command": "commands",
+    "hook": "hooks",
+    "mcp": "MCP servers"
+  },
+  "card": {
+    "category": "Category",
+    "fromPlugin": "from the {plugin} plugin",
+    "external": "External source, contents not analyzed"
+  },
+  "filters": {
+    "title": "Filters",
+    "titleWithCount": "Filters: {count}",
+    "types": "Type",
+    "categories": "Category",
+    "tags": "Tag",
+    "fromQuery": "from query",
+    "typeFromQuery": "Type taken from your query:",
+    "removeFromQuery": "Remove the filter taken from your query:",
+    "remove": "Remove filter:",
+    "clear": "Clear filters",
+    "showAll": "Show all: {count}",
+    "showLess": "Show less",
+    "close": "Close",
+    "showResults": "Show: {count}",
+    "typesDropped": "No {types} match this query, showing other types"
+  },
+  "results": {
+    "title": "Results",
+    "all": "All plugins: {count}",
+    "found": "Found: {count}",
+    "noFullMatches": "No full matches",
+    "partial": "Partial match: {count}",
+    "partialNote": "Only some words of your query match.",
+    "loading": "Loading the catalog",
+    "failed": "The catalog could not be loaded",
+    "failedNote": "Check your network connection. Your query stays in the search field.",
+    "retry": "Try again"
+  },
+  "nothing": {
+    "title": "Nothing found",
+    "query": "The catalog has nothing for “{query}”. Describe what you need in other words.",
+    "queryAndFilters": "The catalog has nothing for “{query}” with these filters. Clear the filters or describe what you need in other words.",
+    "filters": "The catalog has nothing with this combination of filters. Clear the filters or describe what you need in words.",
+    "suggest": "Suggest an artifact",
+    "suggestQueryNote": "This opens GitHub. Your query is sent there only when you click.",
+    "suggestNote": "This opens a form on GitHub."
+  },
+  "issue": {
+    "title": "Artifact suggestion: {query}",
+    "titleWithoutQuery": "Artifact suggestion",
+    "query": "Query in the catalog:",
+    "filters": "Selected filters:",
+    "prompt": "Describe what the artifact should do:"
+  },
+  "empty": {
+    "title": "No plugins yet",
+    "text": "As soon as a plugin appears in the repository, you can find it here."
+  }
+}

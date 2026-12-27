@@ -1,0 +1,21 @@
+{
+  "name": "fixture-market",
+  "description": "Marketplace with many categories and tags, used by the catalog tests",
+  "owner": {
+    "name": "Fixture Author"
+  },
+  "plugins": [
+    {"name": "data-tools", "source": {"source": "github", "repo": "example/data-tools"}, "description": "Tools for data", "category": "data", "tags": ["accessibility", "docs", "markdown", "review"]},
+    {"name": "deploy-tools", "source": {"source": "github", "repo": "example/deploy-tools"}, "description": "Tools for deploy", "category": "deploy", "tags": ["api", "e2e", "metrics", "sql"]},
+    {"name": "design-tools", "source": {"source": "github", "repo": "example/design-tools"}, "description": "Tools for design", "category": "design", "tags": ["aws", "figma", "migrations", "terraform"]},
+    {"name": "docs-tools", "source": {"source": "github", "repo": "example/docs-tools"}, "description": "Tools for docs", "category": "docs", "tags": ["bash", "git", "node", "typescript"]},
+    {"name": "frontend-tools", "source": {"source": "github", "repo": "example/frontend-tools"}, "description": "Tools for frontend", "category": "frontend", "tags": ["changelog", "github", "openapi"]},
+    {"name": "git-tools", "source": {"source": "github", "repo": "example/git-tools"}, "description": "Tools for git", "category": "git", "tags": ["ci", "graphql", "performance"]},
+    {"name": "infra-tools", "source": {"source": "github", "repo": "example/infra-tools"}, "description": "Tools for infra", "category": "infra", "tags": ["cli", "html", "playwright"]},
+    {"name": "media-tools", "source": {"source": "github", "repo": "example/media-tools"}, "description": "Tools for media", "category": "media", "tags": ["css", "i18n", "postgres"]},
+    {"name": "quality-tools", "source": {"source": "github", "repo": "example/quality-tools"}, "description": "Tools for quality", "category": "quality", "tags": ["database", "json", "python"]},
+    {"name": "research-tools", "source": {"source": "github", "repo": "example/research-tools"}, "description": "Tools for research", "category": "research", "tags": ["debug", "kubernetes", "react"]},
+    {"name": "security-tools", "source": {"source": "github", "repo": "example/security-tools"}, "description": "Tools for security", "category": "security", "tags": ["diagrams", "lint", "refactoring"]},
+    {"name": "testing-tools", "source": {"source": "github", "repo": "example/testing-tools"}, "description": "Tools for testing", "category": "testing", "tags": ["docker", "logs", "release"]}
+  ]
+}
