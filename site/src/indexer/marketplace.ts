@@ -6,6 +6,9 @@ import { expectObject, expectText, isObject, parseJson } from "./values.ts";
 
 export const MARKETPLACE_PATH = ".claude-plugin/marketplace.json";
 
+/** The catalog offers commands with these names to paste into a shell, so nothing else is allowed. */
+const NAME = /^[A-Za-z0-9][\w.-]*$/;
+
 export interface PluginEntry {
   name: string;
   /** Directory in the repository; undefined for a plugin from an external source. */
@@ -41,12 +44,20 @@ export function readMarketplace(root: string): Marketplace {
     names.add(name);
   }
   rejectUnlistedDirectories(root, plugins);
-  return { name: expectText(data.name, MARKETPLACE_PATH, "name"), plugins };
+  return { name: expectName(data.name, "name"), plugins };
+}
+
+function expectName(value: unknown, field: string): string {
+  const name = expectText(value, MARKETPLACE_PATH, field);
+  if (!NAME.test(name)) {
+    throw new IndexError(MARKETPLACE_PATH, `${field}: "${name}" must have only letters, digits, "-", "_" and "."`);
+  }
+  return name;
 }
 
 function parseEntry(value: unknown, i: number): PluginEntry {
   const data = expectObject(value, MARKETPLACE_PATH, `plugins[${i}]`);
-  const name = expectText(data.name, MARKETPLACE_PATH, `plugins[${i}].name`);
+  const name = expectName(data.name, `plugins[${i}].name`);
 
   const component = COMPONENT_FIELDS.find((field) => field in data);
   if (component !== undefined) {

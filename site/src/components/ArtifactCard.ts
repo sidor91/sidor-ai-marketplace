@@ -1,14 +1,19 @@
-import { localize, type Messages } from "../i18n/index.ts";
+import { fill, localize, type Messages } from "../i18n/index.ts";
 import type { Artifact } from "../indexer/types.ts";
 import { artifactHref, pluginHref } from "../links.ts";
 import type { Hit } from "../search/engine.ts";
 import { type Fragment, findSnippet } from "../search/snippet.ts";
-import { h, icon } from "./dom.ts";
+import { button, h, icon } from "./dom.ts";
 
 /** An external plugin has no files here, so the index points at its marketplace entry. */
 const MARKETPLACE_PATH = ".claude-plugin/marketplace.json";
 
-export function artifactCard({ artifact, terms }: Hit, lang: string, messages: Messages): HTMLElement {
+export function artifactCard(
+  { artifact, terms }: Hit,
+  lang: string,
+  messages: Messages,
+  onInstall: (artifact: Artifact) => void,
+): HTMLElement {
   const { type, name, plugin, category, description, path } = artifact;
   const shown = localize(description, lang);
   const snippet = snippetOf(artifact, terms, shown.lang === "uk");
@@ -32,9 +37,15 @@ export function artifactCard({ artifact, terms }: Hit, lang: string, messages: M
         ? h("p", { class: "card-external" }, icon("external", 18), h("span", {}, messages.card.external))
         : undefined,
     ),
-    type === "plugin"
-      ? undefined
-      : h("p", { class: "card-plugin" }, ...fromPlugin(messages.card.fromPlugin, plugin, pluginHref(lang, plugin))),
+    h(
+      "div",
+      { class: "card-plugin" },
+      type === "plugin"
+        ? undefined
+        : h("p", {}, ...fromPlugin(messages.card.fromPlugin, plugin, pluginHref(lang, plugin))),
+      // Only a whole plugin can be installed, so the button of a component names its plugin too.
+      button("btn btn-main", () => onInstall(artifact), fill(messages.install.title, { plugin })),
+    ),
   );
 }
 

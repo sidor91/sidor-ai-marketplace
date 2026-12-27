@@ -2,6 +2,7 @@
 import { facetsOf, readCatalog } from "../../catalog.ts";
 import Filters from "../../components/Filters.astro";
 import Icon from "../../components/Icon.astro";
+import InstallPanel from "../../components/InstallPanel.astro";
 import Layout from "../../components/Layout.astro";
 import { BASE_PATH, REPO } from "../../config.ts";
 import { type Lang, LANGUAGES, messagesFor } from "../../i18n/index.ts";
@@ -90,6 +91,11 @@ const repository = `https://github.com/${REPO}`;
           startSearchPage();
         </script>
       </main>
+    )
+  }
+  {
+    catalog.artifacts.length > 0 && (
+      <InstallPanel repo={catalog.marketplace.repo} marketplace={catalog.marketplace.name} {messages} />
     )
   }
 </Layout>

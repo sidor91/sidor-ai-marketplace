@@ -15,6 +15,7 @@ import { artifactCard } from "./ArtifactCard.ts";
 import { button, byId, h, icon } from "./dom.ts";
 import { emptyState } from "./EmptyState.ts";
 import { connectFilters, type FilterGroup } from "./Filters.ts";
+import { connectInstallPanel } from "./InstallPanel.ts";
 
 /** Browsers limit how often a page may change its address, so typing does it with a delay. */
 const ADDRESS_DELAY = 300;
@@ -49,6 +50,11 @@ export function startSearchPage(): void {
   const skeleton = [...page.results.childNodes];
   const filters = connectFilters(byId<HTMLFormElement>("filters"), messages, onFilter);
   const dialog = connectDialog(page.openFilters, clearFilters);
+  const installPanel = connectInstallPanel(messages, ({ id }) => {
+    // The list may have changed since the panel was opened.
+    const card = page.results.querySelector(`[data-id="${CSS.escape(id)}"]`);
+    (card?.querySelector("button") ?? page.heading).focus();
+  });
 
   let phase: Phase = "loading";
   let search: Search | undefined;
@@ -243,7 +249,7 @@ export function startSearchPage(): void {
   }
 
   function cardFor(hit: Hit): HTMLElement {
-    return artifactCard(hit, lang, messages);
+    return artifactCard(hit, lang, messages, installPanel.open);
   }
 
   function headingFor(result: SearchResult | undefined, hasFilters: boolean): string {

@@ -33,6 +33,28 @@
     "fromPlugin": "from the {plugin} plugin",
     "external": "External source, contents not analyzed"
   },
+  "install": {
+    "region": "Installation",
+    "title": "Install the {plugin} plugin",
+    "whole": {
+      "skill": "The {name} skill is installed with the whole plugin.",
+      "agent": "The {name} agent is installed with the whole plugin.",
+      "command": "The {name} command is installed with the whole plugin.",
+      "hook": "The {name} hook is installed with the whole plugin.",
+      "mcp": "The {name} MCP server is installed with the whole plugin."
+    },
+    "where": "Where to run the commands",
+    "terminal": "Terminal",
+    "session": "Claude Code session",
+    "add": "1. Add the catalog",
+    "addNote": "only once",
+    "install": "2. Install the plugin",
+    "installNote": "for each plugin",
+    "copy": "Copy",
+    "copied": "Copied",
+    "manual": "The clipboard is unavailable. The command is selected, copy it manually.",
+    "close": "Close"
+  },
   "plugin": {
     "back": "Back to search",
     "tags": "Tags",

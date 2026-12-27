@@ -52,7 +52,8 @@
 *, ::before, ::after { box-sizing: border-box; }
 /* Wins over the `display` of the classes below. */
 [hidden] { display: none !important; }
-body { margin: 0; font: 400 15px/22px var(--font); color: var(--ink); background: var(--ground); }
+body { display: flex; flex-direction: column; min-height: 100dvh; margin: 0; font: 400 15px/22px var(--font); color: var(--ink); background: var(--ground); }
+main { flex: 1 0 auto; }
 h1, h2, h3, h4, p, fieldset { margin: 0; }
 h1 { font-size: 26px; line-height: 32px; font-weight: 650; }
 h2 { font-size: 18px; line-height: 26px; font-weight: 650; }
@@ -89,6 +90,7 @@ h2 { font-size: 18px; line-height: 26px; font-weight: 650; }
 .btn:hover { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .btn-main { border-color: var(--accent); color: var(--accent); }
 .btn-main:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: none; }
+.btn-on { border-color: var(--accent); background: var(--accent-soft); }
 .btn-plain { border-color: transparent; background: transparent; }
 .btn-text { min-height: 32px; padding: 5px 8px; border: 0; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
 .btn-text:hover { box-shadow: none; text-decoration-thickness: 2px; }
@@ -150,8 +152,9 @@ html:has(.filters-dialog[open]) { overflow: hidden; }
 .card-snippet { margin-top: 2px; font-size: 14px; color: var(--muted); }
 .card-external { display: flex; gap: 6px; margin-top: 2px; font-size: 14px; line-height: 20px; }
 .card-external .icon { margin-top: 1px; }
-.card-plugin { padding: 10px 16px; font-size: 14px; line-height: 20px; color: var(--muted); background: var(--base); border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.card-plugin { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 16px 14px; font-size: 14px; line-height: 20px; color: var(--muted); background: var(--base); border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .card-plugin .link { font-weight: 600; }
+.card-plugin > .btn:first-child { margin-top: 4px; }
 mark { padding: 1px 2px; font-weight: 600; color: var(--ink); background: var(--mark); text-decoration: underline; text-decoration-color: var(--mark-line); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .partial { margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--control); }
 .partial:first-child { margin-top: 0; }
@@ -163,6 +166,32 @@ mark { padding: 1px 2px; font-weight: 600; color: var(--ink); background: var(--
 .skeleton span { width: 80%; height: 12px; background: var(--base); }
 .skeleton span:first-child { width: 64px; }
 .skeleton span:nth-child(2) { width: 34%; height: 18px; }
+
+/* Installation */
+.install { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; }
+.seg { display: inline-flex; max-width: 100%; padding: 0; border: 1px solid var(--control); border-radius: var(--radius-control); background: var(--surface); }
+.seg label { position: relative; display: flex; align-items: center; min-height: 38px; padding: 8px 14px; font-size: 14px; font-weight: 500; line-height: 20px; border-radius: 3px; cursor: pointer; }
+.seg label:hover { text-decoration: underline; text-underline-offset: 3px; }
+.seg label:has(:checked) { font-weight: 600; color: var(--surface); background: var(--ink); }
+.seg label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.commands { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.install:has([value="terminal"]:checked) [data-place="session"],
+.install:has([value="session"]:checked) [data-place="terminal"] { display: none; }
+.command { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.command-label { flex: 1 0 172px; font-size: 14px; line-height: 19px; }
+.command-label strong { font-weight: 600; }
+.command-text { flex: 999 1 240px; min-width: 0; padding: 9px 12px; font: 400 14px/20px var(--mono); white-space: nowrap; overflow-x: auto; background: var(--base); border: 1px solid var(--line); border-radius: var(--radius-control); }
+.command-text::selection { color: var(--on-accent); background: var(--accent); }
+.command > .btn { flex: 0 0 136px; }
+.command .btn > :not(.visually-hidden) { display: inline-flex; align-items: center; gap: 6px; }
+.command-manual { order: 4; flex: 1 1 100%; font-size: 14px; line-height: 20px; }
+.install-panel { position: sticky; bottom: 0; max-height: 80dvh; overflow-y: auto; background: var(--surface); border-top: 2px solid var(--ink); }
+.install-panel:focus-visible { outline-offset: -3px; }
+.install-panel .wrap { position: relative; display: flex; flex-wrap: wrap; gap: 16px 40px; padding-block: 20px 22px; }
+.install-about { flex: 1 1 232px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.install-about h2 { padding-right: 48px; font-size: 20px; }
+.install-panel .install { flex: 999 1 560px; }
+#close-install { position: absolute; top: 12px; right: 12px; width: 44px; padding: 0; }
 
 /* Plugin */
 .plugin-page { display: flex; flex-direction: column; gap: 24px; padding-block: 20px 56px; overflow-wrap: anywhere; }
@@ -188,6 +217,7 @@ summary { display: flex; align-items: center; justify-content: space-between; mi
 summary::-webkit-details-marker { display: none; }
 [open] > summary .icon { transform: rotate(180deg); }
 .plugin-sections { display: flex; flex-direction: column; gap: 40px; }
+#install { display: flex; flex-direction: column; gap: 14px; }
 .plugin-sections section { scroll-margin-top: 16px; }
 .external { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px; background: var(--surface); border: 2px solid var(--ink); border-radius: var(--radius-card); }
 .external h2 { display: flex; gap: 8px; }
@@ -243,13 +273,17 @@ summary::-webkit-details-marker { display: none; }
   .btn, .chip { transition: background-color .12s, border-color .12s; }
 }
 @media (pointer: coarse) {
-  .btn, .chip, .check { min-height: 44px; }
+  .btn, .chip, .check, .seg label { min-height: 44px; }
 }
 /* The same condition is in SearchPage.ts. */
 @media (width <= 640px) {
   .wrap { padding-inline: 16px; }
   .wide-only, .side { display: none; }
-  .btn, .chip, .check { min-height: 44px; }
+  .btn, .chip, .check, .seg label { min-height: 44px; }
+  .card-plugin > .btn { width: 100%; }
+  .command-text { order: 3; flex-basis: 100%; }
+  .command-label { flex: 1 1 110px; }
+  .install-panel .install { flex-basis: 100%; }
   .chip-query { border-radius: 22px; }
   .field { height: 52px; padding: 0 4px 0 38px; font-size: 16px; }
   .field::-webkit-search-cancel-button { display: none; }

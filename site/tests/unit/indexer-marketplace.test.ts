@@ -125,6 +125,8 @@ describe("plugins", () => {
     ["invalid JSON", makePlugin({}, { ".claude-plugin/plugin.json": "{" }), /plugin\.json: invalid JSON/],
     ["a plugin listed twice", makeMarket([1, 2].map(() => ({ name: "a", source: { source: "npm" } }))), /listed twice/],
     ["wrong keywords", makePlugin({ keywords: "one" }), /keywords must be a list/],
+    ["a name that a shell would run", makeMarket([{ name: "a;id", source: { source: "npm" } }]), /plugins\[0\]\.name: "a;id" must have only/],
+    ["a name that looks like an option", makeMarket([{ name: "--config", source: { source: "npm" } }]), /"--config" must have only/],
     ["wrong tags", makePlugin({}, {}, { tags: "one" }), /marketplace\.json: plugin "demo": tags must be a list/],
   ])("rejects %s", (_, root, message) => {
     expect(() => index(root)).toThrow(message);
