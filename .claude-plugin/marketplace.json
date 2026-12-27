@@ -1,0 +1,8 @@
+{
+  "name": "sidor-ai",
+  "description": "Claude Code plugin marketplace: reusable skills and agents",
+  "owner": {
+    "name": "Serhii Sydorenko"
+  },
+  "plugins": []
+}
