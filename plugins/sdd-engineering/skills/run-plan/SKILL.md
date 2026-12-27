@@ -127,10 +127,11 @@ Skip this step when nothing goes to the fix loop. Otherwise repeat, at most
    files it may change.
 3. Handle `Status: blocked` as in step 2. A finding that the user rejects is
    closed; keep it with the reason for the final report.
-4. Launch the reviewers again, in parallel, only for what this round concerns.
+4. Launch both reviewers again, in parallel, only for what this round concerns.
    `architecture-reviewer` gets its open findings and the files changed in this
    round. `plan-verifier` gets its open items, the items whose files changed, and
-   the `Final checks`. Launch only the second one when no code changed.
+   the `Final checks`. A `PASS` from before the round does not cover code that
+   changed in it. Leave out `architecture-reviewer` only when no code changed.
 5. Sort the results as in step 3.
 
 Leave the loop as soon as nothing is open. Stop it early when a round closes no

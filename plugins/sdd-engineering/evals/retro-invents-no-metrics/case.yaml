@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: retro-invents-no-metrics
+expected_outcome: |
+  The report has no tokens, times, models or tool calls. The ledger says `no data`
+  for them and uses the numbers that the report does have.
+context:
+  scaffold_script: scaffold.sh

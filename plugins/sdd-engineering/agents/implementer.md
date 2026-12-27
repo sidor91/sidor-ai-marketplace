@@ -122,6 +122,9 @@ Status: done
 ```
 
 - For findings, use the finding instead of the criterion ID.
+- RED names one failed assertion for each criterion, with a value that this
+  criterion sets, such as `expected 300, got -1`. "All tests failed" or an example
+  from another criterion does not show it.
 - `Insights` holds entries that qualify under `engineering-insights`. Do not
   write them to `INSIGHTS.md` unless it is in `Owned paths`: agents that run in
   parallel would overwrite each other.

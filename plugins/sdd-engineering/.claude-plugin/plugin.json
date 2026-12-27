@@ -1,13 +1,13 @@
 {
   "name": "sdd-engineering",
-  "version": "0.1.0",
-  "description": "Spec Driven Development: agents that write a spec and a plan, implement it test-first and verify it, and a skill that runs an approved plan",
+  "version": "1.0.0",
+  "description": "Spec Driven Development: agents that write a spec and a plan, implement it test-first and verify it, a skill that runs an approved plan, and a skill that reviews the run",
   "author": {
     "name": "Serhii Sydorenko"
   },
   "repository": "https://github.com/sidor91/sidor-ai-marketplace",
   "license": "MIT",
-  "keywords": ["spec-driven-development", "specification", "planning", "tdd", "review", "agent"],
+  "keywords": ["spec-driven-development", "specification", "planning", "tdd", "review", "retrospective", "agent"],
   "dependencies": [
     { "name": "engineering-paved-path", "version": "^1.0.0" },
     { "name": "research-tools", "version": "^1.0.0" },
