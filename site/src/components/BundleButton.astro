@@ -1,0 +1,18 @@
+---
+import type { Messages } from "../i18n/index.ts";
+import Icon from "./Icon.astro";
+
+interface Props {
+  plugin: string;
+  messages: Messages;
+}
+
+const { plugin, messages } = Astro.props;
+---
+
+{/* BundleButton.ts makes the same button for the cards of the search page and connects both. */}
+<button type="button" class="btn needs-script" aria-pressed="false" data-bundle-plugin={plugin}>
+  <span data-out>{messages.bundle.add}</span>
+  <span data-in hidden><Icon name="check" size={16} />{messages.bundle.added}</span>
+  <span class="visually-hidden">{plugin}</span>
+</button>

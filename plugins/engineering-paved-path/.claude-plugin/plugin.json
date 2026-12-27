@@ -1,11 +1,75 @@
 {
   "name": "engineering-paved-path",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Shared engineering knowledge for TypeScript projects: React, Fastify, Drizzle, PostgreSQL, Zod, architecture, testing and security",
   "author": {
     "name": "Serhii Sydorenko"
   },
   "repository": "https://github.com/sidor91/sidor-ai-marketplace",
   "license": "MIT",
-  "keywords": ["typescript", "react", "fastify", "architecture", "testing", "security"]
+  "keywords": ["typescript", "react", "fastify", "architecture", "testing", "security"],
+  "metadata": {
+    "catalog": {
+      "descriptionUk": "Спільні інженерні знання для проєктів на TypeScript: React, Fastify, Drizzle, PostgreSQL, Zod, архітектура, тести й безпека",
+      "keywordsUk": ["найкращі практики", "правила коду", "стандарти розробки", "фронтенд", "бекенд", "тестування", "безпека", "архітектура"],
+      "examples": [
+        { "uk": "Перевір імпорти в create-order.ts на відповідність Onion Architecture", "en": "Review the imports of create-order.ts against Onion Architecture" },
+        { "uk": "Спроєктуй таблицю замовлень у PostgreSQL", "en": "Design an orders table in PostgreSQL" }
+      ],
+      "components": {
+        "skills/react-best-practices": {
+          "descriptionUk": "Найкращі практики й типові помилки в React: компоненти, хуки, стан, продуктивність, завантаження даних",
+          "keywordsUk": ["реакт", "компоненти", "хуки реакт", "стан", "стейт", "зайві рендери", "антипатерни", "фронтенд"]
+        },
+        "skills/frontend-ui-architecture": {
+          "descriptionUk": "Архітектура інтерфейсу на React у Next.js: де розмістити код, як розділити компоненти, хто володіє станом і бізнес-правилами",
+          "keywordsUk": ["структура фронтенду", "архітектура фронтенду", "розділити компоненти", "розкласти по папках", "межі модулів", "некст"]
+        },
+        "skills/fastify-best-practices": {
+          "descriptionUk": "Розробка серверів і REST API на Fastify: маршрути, плагіни, валідація, помилки, автентифікація, розгортання",
+          "keywordsUk": ["фастіфай", "бекенд", "сервер", "маршрути", "роути", "рест апі", "ендпоінти", "обробка помилок"]
+        },
+        "skills/onion-architecture": {
+          "descriptionUk": "Onion Architecture для бекенду на TypeScript: доменні правила, сценарії використання, порти, адаптери й напрямок залежностей",
+          "keywordsUk": ["цибулева архітектура", "чиста архітектура", "шари", "домен", "порти й адаптери", "напрямок залежностей", "бізнес-логіка"]
+        },
+        "skills/zod": {
+          "descriptionUk": "Валідація даних схемами Zod: опис схем, розбір вхідних даних, виведення типів, обробка помилок",
+          "keywordsUk": ["зод", "валідація", "перевірка даних", "схеми", "вхідні дані", "валідувати"]
+        },
+        "skills/drizzle-orm-patterns": {
+          "descriptionUk": "Робота з базою даних через Drizzle ORM: схеми, запити, зв'язки, транзакції та міграції",
+          "keywordsUk": ["дрізл", "орм", "база даних", "запити до бази", "транзакції", "міграції", "зв'язки між таблицями"]
+        },
+        "skills/postgresql-table-design": {
+          "descriptionUk": "Проєктування таблиць PostgreSQL: типи даних, ключі, обмеження, індекси, продуктивність",
+          "keywordsUk": ["постгрес", "проєктування таблиць", "структура бази даних", "індекси", "обмеження", "типи даних", "спроєктувати базу"]
+        },
+        "skills/unit-testing": {
+          "descriptionUk": "Правила модульних тестів на Vitest: які випадки покрити, фіксований час, очищення, що підмінити",
+          "keywordsUk": ["модульні тести", "юніт-тести", "покриття тестами", "моки", "заглушки", "тестування функцій", "вітест"]
+        },
+        "skills/react-testing-library": {
+          "descriptionUk": "Тести компонентів і хуків React з React Testing Library та Vitest: налаштування, пошук елементів, дії користувача, асинхронність",
+          "keywordsUk": ["тести компонентів", "тестування реакт", "тестування інтерфейсу", "тестувати форму", "клік у тесті"]
+        },
+        "skills/security": {
+          "descriptionUk": "Безпека вебзастосунків за OWASP Top 10: доступ, автентифікація, введення користувача, завантаження файлів, секрети",
+          "keywordsUk": ["безпека", "вразливості", "дірки в безпеці", "авторизація", "автентифікація", "логін", "захист", "ін'єкції", "витік секретів"]
+        },
+        "skills/typescript-expert": {
+          "descriptionUk": "Складні типи TypeScript, повільна перевірка типів, міграція на TypeScript і налаштування монорепозиторію",
+          "keywordsUk": ["тайпскрипт", "типізація", "складні типи", "дженерики", "помилки типів", "повільна компіляція", "монорепозиторій", "монорепа"]
+        },
+        "skills/mermaid-diagram": {
+          "descriptionUk": "Діаграми Mermaid у Markdown: блок-схеми, послідовності, класи, моделі даних, стани",
+          "keywordsUk": ["діаграма", "намалювати схему", "блок-схема", "візуалізація", "діаграма послідовності", "графік процесу"]
+        },
+        "skills/engineering-insights": {
+          "descriptionUk": "Читає INSIGHTS.md на початку задачі й записує туди підтверджені відкриття та відкриті питання. Для проєктів, які ведуть такі файли",
+          "keywordsUk": ["нотатки", "висновки", "знання про проєкт", "записати відкриття", "знахідки", "пам'ять проєкту", "уроки", "запам'ятати"]
+        }
+      }
+    }
+  }
 }

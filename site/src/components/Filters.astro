@@ -1,0 +1,43 @@
+---
+import type { Messages } from "../i18n/index.ts";
+import type { Facets } from "../search/url-state.ts";
+import { LONG_GROUP, SHORT_GROUP } from "./filter-groups.ts";
+
+interface Props {
+  facets: Facets;
+  messages: Messages;
+}
+
+const { facets, messages } = Astro.props;
+const groups = [
+  { group: "types", parameter: "type", values: facets.types.map((type) => ({ value: type, label: messages.types[type] })) },
+  { group: "categories", parameter: "category", values: facets.categories.map((value) => ({ value, label: value })) },
+  { group: "tags", parameter: "tag", values: facets.tags.map((value) => ({ value, label: value })) },
+] as const;
+---
+
+<form id="filters" aria-label={messages.filters.title} autocomplete="off">
+  {
+    groups
+      .filter(({ values }) => values.length > 0)
+      .map(({ group, parameter, values }) => (
+        <fieldset data-group={group}>
+          <legend>{messages.filters[group]}</legend>
+          <div class="checks">
+            {values.map(({ value, label }, i) => (
+              <label class="check" hidden={values.length > LONG_GROUP && i >= SHORT_GROUP}>
+                <input type="checkbox" name={parameter} value={value} data-label={label} />
+                <span>{label}</span>
+                {group === "types" && (
+                  <span class="check-note" hidden>
+                    {messages.filters.fromQuery}
+                  </span>
+                )}
+              </label>
+            ))}
+          </div>
+          {values.length > LONG_GROUP && <button type="button" class="btn btn-text" aria-expanded="false" />}
+        </fieldset>
+      ))
+  }
+</form>

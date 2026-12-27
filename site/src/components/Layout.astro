@@ -1,0 +1,51 @@
+---
+import "../styles/catalog.css";
+import { readCatalog } from "../catalog.ts";
+import { BASE_PATH, SITE_NAME } from "../config.ts";
+import type { Lang, Messages } from "../i18n/index.ts";
+import { bundleHref } from "../links.ts";
+import LanguageSwitch from "./LanguageSwitch.astro";
+
+interface Props {
+  lang: Lang;
+  messages: Messages;
+  /** Name of the page; the search page has none. */
+  title?: string;
+  /** Path of the page after the language, for the links to other languages. */
+  path?: string;
+}
+
+const { lang, messages, title, path = "" } = Astro.props;
+const plugins = readCatalog().artifacts.filter(({ type }) => type === "plugin");
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title === undefined ? `${SITE_NAME}: ${messages.tagline}` : `${title} | ${SITE_NAME}`}</title>
+    <noscript><style is:inline>.needs-script { display: none !important; }</style></noscript>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="site-name" href={`${BASE_PATH}${lang}/`}><strong>{SITE_NAME}</strong> <span class="wide-only muted">{messages.tagline}</span></a>
+        {
+          plugins.length > 0 && (
+            <a id="bundle-link" class="link" href={bundleHref(lang)} data-plugins={plugins.map(({ name }) => name).join(" ")}>{messages.bundle.link}<span data-count /></a>
+          )
+        }
+        <LanguageSwitch {lang} {path} {messages} />
+      </div>
+    </header>
+    <slot />
+    <script>
+      import { connectBundle } from "./BundleButton.ts";
+      import { connectLanguageSwitch } from "./LanguageSwitch.ts";
+      connectBundle();
+      connectLanguageSwitch();
+    </script>
+  </body>
+</html>

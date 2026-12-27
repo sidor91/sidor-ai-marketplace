@@ -1,0 +1,36 @@
+---
+import type { Lang, Messages } from "../i18n/index.ts";
+import type { Dependency } from "../indexer/dependencies.ts";
+import { pluginHref } from "../links.ts";
+
+interface Props {
+  dependencies: Dependency[];
+  lang: Lang;
+  messages: Messages;
+}
+
+const { dependencies, lang, messages } = Astro.props;
+const text = messages.install;
+---
+
+<ul class="dependencies">
+  {
+    dependencies.map(({ name, marketplace, requiredBy }) => (
+      <li>
+        <p>
+          {marketplace === undefined ? (
+            <a class="link" href={pluginHref(lang, name)}>{name}</a>
+          ) : (
+            <><strong>{name}</strong> {text.fromMarketplace} <strong>{marketplace}</strong></>
+          )}
+        </p>
+        <p>
+          {text.neededBy}{" "}
+          {requiredBy.map(({ plugin, version }, i) => (
+            <>{i > 0 && ", "}{plugin} ({version === undefined ? text.anyRange : <>{text.range} <code class="code">{version}</code></>})</>
+          ))}
+        </p>
+      </li>
+    ))
+  }
+</ul>

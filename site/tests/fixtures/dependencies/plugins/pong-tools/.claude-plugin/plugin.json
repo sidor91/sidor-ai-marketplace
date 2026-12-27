@@ -1,0 +1,8 @@
+{
+  "name": "pong-tools",
+  "version": "1.2.0",
+  "description": "Needs ping-tools, which needs it back",
+  "dependencies": [
+    "ping-tools"
+  ]
+}

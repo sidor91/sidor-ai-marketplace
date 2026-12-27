@@ -1,0 +1,27 @@
+---
+import { BASE_PATH } from "../config.ts";
+import { type Lang, LANGUAGES, type Messages } from "../i18n/index.ts";
+
+interface Props {
+  lang: Lang;
+  /** Path of the page after the language. */
+  path: string;
+  messages: Messages;
+}
+
+const { lang, path, messages } = Astro.props;
+const languages = Object.entries(LANGUAGES) as [Lang, string][];
+---
+
+{/* Leads to the same page; LanguageSwitch.ts adds what comes after the path. */}
+<nav aria-label={messages.language}>
+  {
+    languages.map(([code, name]) =>
+      code === lang ? (
+        <span class="wide-only current" aria-current="true">{name}</span>
+      ) : (
+        <a class="link" href={`${BASE_PATH}${code}/${path}`} lang={code} hreflang={code} data-language>{name}</a>
+      ),
+    )
+  }
+</nav>

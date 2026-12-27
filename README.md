@@ -21,6 +21,10 @@ Then install a plugin from it:
 claude plugin install engineering-paved-path@sidor-ai
 ```
 
+## Catalog site
+
+[`site/`](site) builds a website in Ukrainian and English from this repository: search over all plugins and what is inside them, what a plugin runs on your machine, and the commands to install it. [How it shows a plugin](CONTRIBUTING.md#show-a-plugin-in-the-catalog).
+
 ## Update a plugin
 
 ```bash

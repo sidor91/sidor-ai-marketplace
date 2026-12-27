@@ -1,0 +1,20 @@
+---
+import type { Messages } from "../i18n/index.ts";
+import Icon from "./Icon.astro";
+
+interface Props {
+  /** What it copies, for a screen reader. */
+  label: string;
+  messages: Messages;
+}
+
+const { label, messages } = Astro.props;
+const text = messages.install;
+---
+
+{/* Works after connectCopy in copy.ts. */}
+<button type="button" class="btn needs-script" data-copy>
+  <span class="copy-idle"><Icon name="copy" size={16} />{text.copy}</span>
+  <span class="copy-done" hidden><Icon name="check" size={16} />{text.copied}</span>
+  <span class="visually-hidden">{label}</span>
+</button>

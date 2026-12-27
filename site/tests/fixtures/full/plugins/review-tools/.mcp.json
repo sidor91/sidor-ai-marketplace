@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "linter": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@example/linter-mcp",
+        "--report",
+        "https://FIXTURE_SECRET_LOGIN@lint.example.com/?key=FIXTURE_SECRET_QUERY"
+      ],
+      "env": {
+        "LINTER_TOKEN": "FIXTURE_SECRET_ENV"
+      }
+    }
+  }
+}

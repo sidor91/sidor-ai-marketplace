@@ -1,0 +1,62 @@
+---
+import type { Messages } from "../i18n/index.ts";
+import { addCommand, installCommand, PLACES } from "../install.ts";
+import CopyButton from "./CopyButton.astro";
+
+interface Props {
+  repo: string;
+  marketplace: string;
+  /** The panel of the search page has no plugin until the user chooses one. */
+  plugin?: string;
+  messages: Messages;
+}
+
+const { repo, marketplace, plugin, messages } = Astro.props;
+const text = messages.install;
+const steps = PLACES.map((place) => ({
+  place,
+  commands: [
+    { step: "add", label: text.add, note: text.addNote, command: addCommand(place, repo) },
+    {
+      step: "install",
+      label: text.install,
+      note: text.installNote,
+      command: plugin === undefined ? "" : installCommand(place, plugin, marketplace),
+    },
+  ],
+}));
+---
+
+{/* The choice of the place works without a script; copying is in copy.ts. */}
+<div class="install" data-copied={text.copied} data-manual={text.manual}>
+  <fieldset class="seg">
+    <legend class="visually-hidden">{text.where}</legend>
+    {
+      PLACES.map((place, i) => (
+        <label>
+          <input class="visually-hidden" type="radio" name="install-place" value={place} checked={i === 0} />
+          {text[place]}
+        </label>
+      ))
+    }
+  </fieldset>
+  {
+    steps.map(({ place, commands }) => (
+      <div class="commands" data-place={place}>
+        {commands.map(({ step, label, note, command }) => (
+          <div class="command">
+            <p class="command-label">
+              <strong>{label}</strong>
+              <br />
+              <span class="muted">{note}</span>
+            </p>
+            <code class="command-text" tabindex="0" data-step={step}>{command}</code>
+            <CopyButton {label} {messages} />
+            <p class="command-manual" hidden>{text.manual}</p>
+          </div>
+        ))}
+      </div>
+    ))
+  }
+  <p class="visually-hidden" role="status"></p>
+</div>

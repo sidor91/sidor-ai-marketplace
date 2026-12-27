@@ -1,0 +1,6 @@
+{
+  "name": "hostile-market",
+  "description": "Marketplace with a README that attacks the page",
+  "owner": { "name": "Fixture Author" },
+  "plugins": [{ "name": "hostile-tools", "source": "./plugins/hostile-tools" }]
+}

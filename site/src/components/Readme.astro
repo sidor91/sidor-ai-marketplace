@@ -1,0 +1,16 @@
+---
+import { README_ID, README_TITLE_ID } from "../indexer/readme.ts";
+
+interface Props {
+  title: string;
+  /** From `readReadmes`, which removes everything unsafe. No other HTML may get here. */
+  html: string;
+}
+
+const { title, html } = Astro.props;
+---
+
+<section id={README_ID}>
+  <h2 id={README_TITLE_ID}>{title}</h2>
+  <div class="readme" lang="en" set:html={html} />
+</section>

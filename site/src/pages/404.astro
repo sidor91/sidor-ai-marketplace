@@ -1,0 +1,31 @@
+---
+import BarePage from "../components/BarePage.astro";
+import { SITE_NAME } from "../config.ts";
+import { type Lang, LANGUAGES, messagesFor } from "../i18n/index.ts";
+import { searchHref } from "../links.ts";
+
+const pages = (Object.keys(LANGUAGES) as Lang[]).map((lang) => ({ lang, text: messagesFor(lang).notFound }));
+---
+
+{/* One file for all languages; the script leaves the language of the address or of the browser. */}
+<BarePage title={`404 | ${SITE_NAME}`}>
+  {
+    pages.map(({ lang, text }) => (
+      <section {lang} data-title={`${text.title} | ${SITE_NAME}`}>
+        <h1>{text.title}</h1>
+        <p>{text.text}</p>
+        <a class="btn btn-main" href={searchHref(lang)}>{text.search}</a>
+      </section>
+    ))
+  }
+  <script>
+    import { BASE_PATH } from "../config.ts";
+    import { langOfPath, preferredLang } from "../i18n/languages.ts";
+    const lang = langOfPath(location.pathname, BASE_PATH) ?? preferredLang(navigator.languages);
+    document.documentElement.lang = lang;
+    for (const section of document.querySelectorAll<HTMLElement>("main > section")) {
+      section.hidden = section.lang !== lang;
+      if (!section.hidden) document.title = section.dataset.title as string;
+    }
+  </script>
+</BarePage>

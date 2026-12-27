@@ -1,0 +1,19 @@
+---
+import { REPO } from "../config.ts";
+import type { Messages } from "../i18n/index.ts";
+import Icon from "./Icon.astro";
+
+interface Props {
+  messages: Messages;
+}
+
+const { messages } = Astro.props;
+---
+
+<main class="wrap empty-catalog">
+  <h1>{messages.empty.title}</h1>
+  <p>{messages.empty.text}</p>
+  <a class="link repository" href={`https://github.com/${REPO}`}>
+    {messages.openRepository} <Icon name="external" size={16} />
+  </a>
+</main>

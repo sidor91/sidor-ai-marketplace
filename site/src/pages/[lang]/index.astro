@@ -1,0 +1,100 @@
+---
+import { facetsOf, readCatalog, readPluginDependencies } from "../../catalog.ts";
+import EmptyCatalog from "../../components/EmptyCatalog.astro";
+import Filters from "../../components/Filters.astro";
+import Icon from "../../components/Icon.astro";
+import InstallPanel from "../../components/InstallPanel.astro";
+import Layout from "../../components/Layout.astro";
+import { BASE_PATH, REPO } from "../../config.ts";
+import { type Lang, LANGUAGES, messagesFor } from "../../i18n/index.ts";
+
+export function getStaticPaths() {
+  return Object.keys(LANGUAGES).map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const messages = messagesFor(lang);
+const catalog = readCatalog();
+/** What a card shows; the rest of the data is only in index.json. */
+const plugins = catalog.artifacts
+  .filter(({ type }) => type === "plugin")
+  .map(({ revision, version, keywords, ...plugin }) => ({ ...plugin, keywords: [], body: "" }));
+const repository = `https://github.com/${REPO}`;
+---
+
+<Layout lang={lang} messages={messages}>
+  {
+    catalog.artifacts.length === 0 ? (
+      <EmptyCatalog {messages} />
+    ) : (
+      <main class="wrap search-page">
+        <noscript>
+          <p>
+            {messages.noScript} <a class="link" href={repository}>{messages.openRepository}</a>
+          </p>
+        </noscript>
+        <form id="search" class="search needs-script" role="search" autocomplete="off">
+          <h1>
+            <label for="q">{messages.ask}</label>
+          </h1>
+          <div class="field-box">
+            <Icon name="search" size={24} class="field-icon" />
+            <input id="q" name="q" class="field" type="search" placeholder={messages.example} maxlength="300" />
+          </div>
+          <div id="query-types" class="query-types" hidden />
+          <p id="types-dropped" class="notice" hidden />
+        </form>
+        <div class="columns needs-script">
+          <div class="side">
+            <Filters facets={facetsOf(catalog)} messages={messages} />
+          </div>
+          <section aria-label={messages.results.title}>
+            <div class="toolbar">
+              <h2 id="results-title" tabindex="-1">{messages.results.loading}</h2>
+              <button id="open-filters" type="button" class="btn narrow-only">
+                <Icon name="filters" size={16} />
+                <span id="open-filters-text">{messages.filters.title}</span>
+              </button>
+              <div id="chips" class="chips" />
+            </div>
+            <div id="results" data-index={`${BASE_PATH}index.json`} data-plugins={JSON.stringify(plugins)} aria-busy="true">
+              <div class="cards" aria-hidden="true">
+                {[0, 1, 2, 3].map(() => (
+                  <div class="skeleton">
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        </div>
+        <p class="visually-hidden" role="status" />
+        <dialog id="filters-dialog" class="filters-dialog" aria-labelledby="filters-dialog-title">
+          <div class="dialog-header">
+            <h2 id="filters-dialog-title">{messages.filters.title}</h2>
+            <button id="close-filters" type="button" class="btn btn-plain" aria-label={messages.filters.close}>
+              <Icon name="close" size={18} />
+            </button>
+          </div>
+          <div id="filters-dialog-content" class="dialog-content" />
+          <div class="dialog-footer">
+            <button id="show-results" type="button" class="btn btn-main" />
+            <button id="clear-filters" type="button" class="btn" hidden>{messages.filters.clear}</button>
+          </div>
+          <p class="visually-hidden" role="status" />
+        </dialog>
+        <script>
+          import { startSearchPage } from "../../components/SearchPage.ts";
+          startSearchPage();
+        </script>
+      </main>
+    )
+  }
+  {
+    catalog.artifacts.length > 0 && (
+      <InstallPanel dependencies={readPluginDependencies()} repo={catalog.marketplace.repo} marketplace={catalog.marketplace.name} {messages} />
+    )
+  }
+</Layout>

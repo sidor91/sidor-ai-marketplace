@@ -1,0 +1,49 @@
+---
+import { fill, type Lang, localize, type Messages } from "../i18n/index.ts";
+import type { Artifact } from "../indexer/types.ts";
+import { codeUrl, componentAnchor } from "../links.ts";
+import Icon from "./Icon.astro";
+
+interface Props {
+  plugin: Artifact;
+  components: Artifact[];
+  repo: string;
+  commit: string;
+  lang: Lang;
+  messages: Messages;
+}
+
+const { plugin, components, repo, commit, lang, messages } = Astro.props;
+const groups = (["skill", "agent", "command", "hook", "mcp"] as const)
+  .map((type) => ({ type, items: components.filter((component) => component.type === type) }))
+  .filter(({ items }) => items.length > 0);
+---
+
+{components.length === 0 && <p>{messages.plugin.noComponents}</p>}
+{
+  groups.map(({ type, items }) => (
+    <div class="component-group">
+      <h3>
+        <Icon name={type} size={18} />
+        {fill(messages.groups[type], { count: items.length })}
+      </h3>
+      <ul>
+        {items.map((component) => {
+          const description = localize(component.description, lang);
+          return (
+            <li id={componentAnchor(component)} class="component">
+              <div>
+                <h4>{component.name}</h4>
+                <p lang={description.lang}>{description.text}</p>
+                <p class="component-note">{messages.plugin.fromCard}</p>
+              </div>
+              <a class="link" href={codeUrl(repo, commit, "blob", component.path)}>
+                {component.path.slice(plugin.path.length + 1)}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  ))
+}

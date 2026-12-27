@@ -1,0 +1,33 @@
+{
+  "uk": [
+    ["мені треба скіл для рев'ю коду", "review-tools/skill/code-review"],
+    ["написати юніт-тести", "testing-kit/skill/unit-tests"],
+    ["повідомлення для коміту", "git-flow/skill/commit-message"],
+    ["вирішити конфлікти злиття", "git-flow/skill/resolve-conflicts"],
+    ["міграція бази даних", "db-tools/skill/db-migration"],
+    ["чому повільно працюють запити до бази", "db-tools/skill/query-tuning"],
+    ["перевірка доступності сторінки", "frontend-kit/skill/a11y-audit"],
+    ["агент для пошуку вразливостей", "review-tools/agent/team/security"],
+    ["оновити документацію API", "docs-writer/skill/api-docs"],
+    ["знайти причину помилки", "bug-hunter/skill/debugging"]
+  ],
+  "en": [
+    ["review my changes before merge", "review-tools/skill/code-review"],
+    ["reveiw", "review-tools/skill/code-review"],
+    ["write e2e tests", "testing-kit/skill/playwright-e2e"],
+    ["set up ci pipeline", "ops-kit/skill/github-actions"],
+    ["open a PR", "git-flow/command/open-pr"],
+    ["remove unused code", "refactor-kit/skill/dead-code"],
+    ["agent that investigates production issues", "ops-kit/agent/incident-helper"],
+    ["mcp server for postgres", "db-tools/mcp/postgres"],
+    ["speed up my app", "perf-kit/skill/profiling"],
+    ["split a feature into tasks", "planning-kit/skill/task-breakdown"]
+  ],
+  "unrelated": [
+    "рецепт борщу з пампушками",
+    "купити квитки на потяг до Львова",
+    "weather forecast for tomorrow",
+    "best pizza near me",
+    "скільки коштує оренда квартири"
+  ]
+}

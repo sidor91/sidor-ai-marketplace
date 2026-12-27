@@ -1,6 +1,6 @@
 {
   "name": "architecture-review",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Read-only agent that reviews architecture boundaries: findings with severity, rule and file:line, and a PASS or FAIL verdict",
   "author": {
     "name": "Serhii Sydorenko"
@@ -10,5 +10,20 @@
   "keywords": ["architecture", "review", "onion-architecture", "frontend", "agent"],
   "dependencies": [
     { "name": "engineering-paved-path", "version": "^1.0.0" }
-  ]
+  ],
+  "metadata": {
+    "catalog": {
+      "descriptionUk": "Агент, який лише читає код і перевіряє межі архітектури: зауваження із серйозністю, правилом і рядком та вердикт PASS або FAIL",
+      "keywordsUk": ["архітектура", "рев'ю архітектури", "перевірка архітектури", "межі модулів", "шари"],
+      "examples": [
+        { "uk": "Перевір архітектуру цієї гілки порівняно з main. Наші правила в docs/architecture.md", "en": "Review the architecture of this branch against main. Our rules are in docs/architecture.md" }
+      ],
+      "components": {
+        "agents/architecture-reviewer": {
+          "descriptionUk": "Шукає у змінах порушення меж архітектури: шари, напрямок залежностей, відповідальність, серверний і клієнтський код. Дає вердикт PASS або FAIL",
+          "keywordsUk": ["рев'ю архітектури", "перевірка архітектури", "порушення шарів", "неправильні імпорти", "залежності між модулями", "межі модулів"]
+        }
+      }
+    }
+  }
 }

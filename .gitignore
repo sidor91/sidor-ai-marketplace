@@ -5,6 +5,14 @@
 .claude/settings.local.json
 node_modules/
 docs/temp/
+site/.astro/
+site/.e2e/
+site/.lighthouseci/
+site/coverage/
+site/dist/
+site/playwright-report/
+site/public/index.json
+site/test-results/
 
 # Reports of `claude plugin eval`
 **/evals/results/

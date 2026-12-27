@@ -1,0 +1,24 @@
+{
+  "name": "fixture-market",
+  "description": "Marketplace used by the catalog tests",
+  "owner": { "name": "Fixture Author" },
+  "plugins": [
+    {
+      "name": "review-tools",
+      "source": "./plugins/review-tools",
+      "description": "Skills and agents for code review",
+      "category": "quality",
+      "tags": ["review", "git"]
+    },
+    {
+      "name": "test-tools",
+      "source": "./plugins/test-tools"
+    },
+    {
+      "name": "remote-tools",
+      "source": { "source": "github", "repo": "example/remote-tools" },
+      "description": "Deployment helpers kept in another repository",
+      "category": "deploy"
+    }
+  ]
+}

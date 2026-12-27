@@ -1,0 +1,75 @@
+---
+import type { Messages } from "../i18n/index.ts";
+import { type Dependency, dependencyId } from "../indexer/dependencies.ts";
+import { type PluginExecution, runsNothing } from "../indexer/execution.ts";
+import ExecutionGroups from "./ExecutionGroups.astro";
+import Icon from "./Icon.astro";
+
+interface Props {
+  /** Without it, the plugin is from an external source and its files were not read. */
+  execution?: PluginExecution;
+  /** Set on the bundle page, where every plugin has such a block under its own heading. */
+  plugin?: string;
+  /** What is installed together with the plugin. The bundle page has a separate block for each of these. */
+  dependencies: (Dependency & { execution?: PluginExecution; href?: string })[];
+  messages: Messages;
+}
+
+const { execution, plugin, dependencies, messages } = Astro.props;
+const Title = plugin === undefined ? "h2" : "h4";
+const titleId = plugin === undefined ? "execution-title" : `execution-title-${plugin}`;
+const text = messages.execution;
+const nothing = dependencies.length > 0 ? text.nothingOwn : text.nothing;
+const [before, after] = text.together.split("{names}");
+const parts = plugin === undefined ? dependencies : [];
+---
+
+{/* Only facts from the files of the plugins, and only as text. The block does not judge them. */}
+<section
+  id={plugin === undefined ? "execution" : undefined}
+  class="execution"
+  aria-labelledby={plugin === undefined ? titleId : `plugin-${plugin} ${titleId}`}
+>
+  <div class="execution-head">
+    <Title id={titleId}>{text.title}</Title>
+    {
+      execution === undefined ? (
+        <>
+          <p class="execution-external">
+            <Icon name="external" size={18} />
+            <span>{messages.card.external}</span>
+          </p>
+          <p>{messages.plugin.external}</p>
+        </>
+      ) : (
+        <p>{runsNothing(execution) ? nothing : text.intro}</p>
+      )
+    }
+    {
+      dependencies.length > 0 && (
+        <p>{before}{dependencies.map((dependency, i) => <>{i > 0 && ", "}<strong>{dependencyId(dependency)}</strong></>)}{after}</p>
+      )
+    }
+  </div>
+  {execution && <ExecutionGroups {execution} heading={plugin === undefined ? "h3" : "h5"} {messages} />}
+  {
+    parts.map(({ execution, href, ...dependency }) => (
+      <>
+        <div class="execution-dependency">
+          <h3>{text.dependency} {href === undefined ? dependencyId(dependency) : <a class="link" href={href}>{dependency.name}</a>}</h3>
+          {execution === undefined && (
+            <>
+              <p class="execution-external">
+                <Icon name="external" size={18} />
+                <span>{messages.card.external}</span>
+              </p>
+              <p>{text.unread}</p>
+            </>
+          )}
+          {execution && runsNothing(execution) && <p>{text.nothing}</p>}
+        </div>
+        {execution && <ExecutionGroups {execution} heading="h4" {messages} />}
+      </>
+    ))
+  }
+</section>

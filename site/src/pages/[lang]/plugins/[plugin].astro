@@ -1,0 +1,198 @@
+---
+import { readCatalog, readPluginDependencies, readPluginDetails, readPluginExecutions, readPluginReadmes } from "../../../catalog.ts";
+import BundleButton from "../../../components/BundleButton.astro";
+import ComponentList from "../../../components/ComponentList.astro";
+import Contents from "../../../components/Contents.astro";
+import DependencyList from "../../../components/DependencyList.astro";
+import ExecutionBlock from "../../../components/ExecutionBlock.astro";
+import Icon from "../../../components/Icon.astro";
+import InstallBlock from "../../../components/InstallBlock.astro";
+import Layout from "../../../components/Layout.astro";
+import Readme from "../../../components/Readme.astro";
+import { fill, type Lang, LANGUAGES, localize, messagesFor } from "../../../i18n/index.ts";
+import { README_ID } from "../../../indexer/readme.ts";
+import { codeUrl, pluginHref, searchHref } from "../../../links.ts";
+
+export function getStaticPaths() {
+  const { artifacts, commit, marketplace } = readCatalog();
+  const details = readPluginDetails();
+  const readmes = readPluginReadmes();
+  const executions = readPluginExecutions();
+  const allDependencies = readPluginDependencies();
+  return artifacts
+    .filter(({ type }) => type === "plugin")
+    .flatMap((plugin) => {
+      const own = details.get(plugin.name);
+      if (!own) throw new Error(`index.json is out of date: run "npm run index" with the same CATALOG_ROOT (no plugin "${plugin.name}")`);
+      const components = artifacts.filter((artifact) => artifact.plugin === plugin.name && artifact !== plugin);
+      const readme = readmes.get(plugin.name)?.html;
+      const dependencies = (allDependencies.get(plugin.name) ?? []).map((dependency) => ({
+        ...dependency,
+        execution: dependency.marketplace === undefined ? executions.get(dependency.name) : undefined,
+      }));
+      const execution = executions.get(plugin.name);
+      const props = { plugin, components, details: own, execution, dependencies, readme, commit, marketplace };
+      return Object.keys(LANGUAGES).map((lang) => ({ params: { lang, plugin: plugin.name }, props }));
+    });
+}
+
+const { plugin, components, details, execution, dependencies, readme, commit, marketplace } = Astro.props;
+const { repo } = marketplace;
+const lang = Astro.params.lang as Lang;
+const messages = messagesFor(lang);
+const text = messages.plugin;
+const description = localize(plugin.description, lang);
+const { version, revision, category, tags } = plugin;
+const { source, examples, author, license, changelog } = details;
+
+const together = dependencies.filter(({ marketplace }) => marketplace === undefined);
+const elsewhere = dependencies.filter(({ marketplace }) => marketplace !== undefined);
+const linked = dependencies.map((dependency) => ({
+  ...dependency,
+  href: dependency.marketplace === undefined ? pluginHref(lang, dependency.name) : undefined,
+}));
+
+/** In UTC, so that the same commit gives the same page everywhere. */
+const updated =
+  revision &&
+  new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+    .format(new Date(revision.date))
+    .replace(/ р\.$/, "");
+
+const sections = [
+  { id: "install", title: messages.install.region },
+  { id: "execution", title: messages.execution.title },
+  ...(examples.length > 0 ? [{ id: "examples", title: text.examples }] : []),
+  ...(source ? [] : [{ id: "components", title: text.components }]),
+  ...(readme === undefined ? [] : [{ id: README_ID, title: text.readme }]),
+];
+const hasContents = !source;
+---
+
+<Layout lang={lang} messages={messages} title={plugin.name} path={`plugins/${encodeURIComponent(plugin.name)}/`}>
+  <main class="wrap plugin-page">
+    <div class="plugin-head">
+      <a class="link plugin-back" href={searchHref(lang)}>{text.back}</a>
+      <p class="card-type"><Icon name="plugin" size={18} />{messages.types.plugin}</p>
+      <h1>{plugin.name}</h1>
+      <p class="plugin-description" lang={description.lang}>{description.text}</p>
+      <dl>
+        {
+          category !== undefined && (
+            <div>
+              <dt>{messages.card.category}:</dt>
+              <dd><a class="link" href={searchHref(lang, { category })}>{category}</a></dd>
+            </div>
+          )
+        }
+        {
+          tags.length > 0 && (
+            <div>
+              <dt>{text.tags}:</dt>
+              <dd>{tags.map((tag, i) => <>{i > 0 && ", "}<a class="link" href={searchHref(lang, { tag })}>{tag}</a></>)}</dd>
+            </div>
+          )
+        }
+        {
+          author !== undefined && (
+            <div>
+              <dt>{text.author}:</dt>
+              <dd>{author}</dd>
+            </div>
+          )
+        }
+        {
+          version !== undefined && (
+            <div>
+              <dt>{text.version}:</dt>
+              <dd>{version}{changelog !== undefined && <> · <a class="link" href={codeUrl(repo, commit, "blob", changelog)}>{text.changelog}</a></>}</dd>
+            </div>
+          )
+        }
+        {
+          revision && (
+            <div>
+              <dt>{text.updated}:</dt>
+              <dd><time datetime={revision.date}>{updated}</time> · <code class="code">{revision.sha.slice(0, 7)}</code></dd>
+            </div>
+          )
+        }
+        {
+          license !== undefined && (
+            <div>
+              <dt>{text.license}:</dt>
+              <dd>{license}</dd>
+            </div>
+          )
+        }
+        {
+          source ? (
+            <div>
+              <dt>{text.source}:</dt>
+              <dd>{source.url === undefined ? source.name : <a class="link" href={source.url}>{source.name}</a>}</dd>
+            </div>
+          ) : (
+            <div>
+              <dt>{text.code}:</dt>
+              <dd><a class="link" href={codeUrl(repo, commit, "tree", plugin.path)}>{text.openCode}</a></dd>
+            </div>
+          )
+        }
+      </dl>
+      <BundleButton plugin={plugin.name} {messages} />
+    </div>
+    <div class:list={["plugin-body", { "has-contents": hasContents }]}>
+      {
+        hasContents && <Contents {sections} {messages} />
+      }
+      <div class="plugin-sections">
+        <section id="install">
+          <h2>{messages.install.region}</h2>
+          {
+            elsewhere.length > 0 && (
+              <div class="install-with">
+                <h3>{messages.install.elsewhere}</h3>
+                <p>{fill(messages.install.elsewhereNote, { plugin: plugin.name })}</p>
+                <DependencyList dependencies={elsewhere} {lang} {messages} />
+              </div>
+            )
+          }
+          <InstallBlock {repo} marketplace={marketplace.name} plugin={plugin.name} {messages} />
+          {
+            together.length > 0 && (
+              <div class="install-with">
+                <h3>{messages.install.together}</h3>
+                <p>{messages.install.togetherNote}</p>
+                <DependencyList dependencies={together} {lang} {messages} />
+              </div>
+            )
+          }
+        </section>
+        <ExecutionBlock {execution} dependencies={linked} {messages} />
+        {
+          examples.length > 0 && (
+            <section id="examples">
+              <h2>{text.examples}</h2>
+              <ul class="examples">
+                {examples.map((example) => <li>{fill(text.example, { text: example[lang] })}</li>)}
+              </ul>
+            </section>
+          )
+        }
+        {
+          !source && (
+            <section id="components">
+              <h2>{text.components}</h2>
+              <ComponentList {plugin} {components} {repo} {commit} {lang} {messages} />
+            </section>
+          )
+        }
+        {readme !== undefined && <Readme title={text.readme} html={readme} />}
+      </div>
+    </div>
+  </main>
+  <script>
+    import { connectCopy } from "../../../components/copy.ts";
+    connectCopy(document.querySelector(".install") as HTMLElement);
+  </script>
+</Layout>

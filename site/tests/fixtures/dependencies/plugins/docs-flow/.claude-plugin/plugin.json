@@ -1,0 +1,9 @@
+{
+  "name": "docs-flow",
+  "version": "1.2.0",
+  "description": "Writes documents by the rules of the team",
+  "dependencies": [
+    "shared-rules",
+    "remote-kit"
+  ]
+}
