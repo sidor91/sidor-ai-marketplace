@@ -12,6 +12,10 @@ const otherBrowsers = [
 
 export default defineConfig({
   testDir: "tests/e2e",
+  fullyParallel: true,
+  // A machine in GitHub Actions is slow and has few cores, but does nothing else.
+  workers: CI ? "100%" : undefined,
+  timeout: CI ? 60_000 : 30_000,
   forbidOnly: CI,
   retries: CI ? 1 : 0,
   reporter: CI ? "github" : "list",
