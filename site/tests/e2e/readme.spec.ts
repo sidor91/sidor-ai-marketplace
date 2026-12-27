@@ -69,11 +69,11 @@ test("without a README there is no section", async ({ page }) => {
 test.describe("a hostile README", () => {
   test("runs code when nothing cleans it", async ({ page }) => {
     // Shows that the next test would notice an attack.
-    // An empty answer keeps the page open when <meta http-equiv="refresh"> tries to leave it.
     await page.route("https://tracker.example/**", (route) => route.fulfill({ status: 204 }));
     await openPlugin(page, "hostile-tools");
-    // In Firefox this page never finishes loading.
-    await page.setContent(readFileSync(HOSTILE_README, "utf8"), { waitUntil: "commit" });
+    // Leaving the page would stop the other attacks: Firefox then does not even load the images.
+    const readme = readFileSync(HOSTILE_README, "utf8").replace(/<meta http-equiv="refresh"[^>]*>/, "");
+    await page.setContent(readme, { waitUntil: "commit" });
     await expect.poll(() => attacks(page)).toEqual(expect.arrayContaining(["script", "onerror", "inline svg", "ontoggle"]));
     await page.getByText("html link", { exact: true }).dispatchEvent("click");
     await expect.poll(() => attacks(page)).toEqual(expect.arrayContaining(["onclick", "html link"]));
@@ -118,7 +118,11 @@ test.describe("a hostile README", () => {
   });
 });
 
-test("on a narrow screen a wide table and long code scroll from the keyboard", async ({ page }) => {
+test("on a narrow screen a wide table and long code scroll from the keyboard", async ({ page, browserName }) => {
+  test.skip(
+    browserName === "webkit" && process.platform === "darwin",
+    "WebKit of Playwright for macOS does not scroll sideways from the keyboard on any page",
+  );
   await page.setViewportSize({ width: 320, height: 640 });
   await openPlugin(page, "review-tools");
   for (const wide of [page.getByRole("group", { name: "Settings" }), page.locator("#readme pre")]) {

@@ -122,7 +122,8 @@ test("on a narrow screen filters open in a dialog", async ({ page }) => {
   await openSearch(page);
   await expect(filter(page, "Агент")).toBeHidden();
 
-  await page.getByRole("button", { name: "Фільтри" }).click();
+  // With the keyboard: Safari on macOS does not give the focus to a button after a click.
+  await page.getByRole("button", { name: "Фільтри" }).press("Enter");
   const dialog = page.getByRole("dialog", { name: "Фільтри" });
   await dialog.getByRole("checkbox", { name: "Агент" }).check();
   await expect(dialog.getByRole("button", { name: "Показати: 2" })).toBeVisible();

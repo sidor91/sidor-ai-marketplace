@@ -60,7 +60,8 @@ test("all cards of a plugin show that it is in the bundle", async ({ page }) => 
   await expect(cards(page)).toHaveCount(3);
   await expect(page.getByRole("button", { name: ADD })).toHaveCount(2);
 
-  await page.getByRole("button", { name: ADD }).first().click();
+  // With the keyboard: Safari on macOS does not give the focus to a button after a click.
+  await page.getByRole("button", { name: ADD }).first().press("Enter");
   await expect(page.getByRole("button", { name: ADDED, pressed: true })).toHaveCount(2);
   await expect(page.getByRole("button", { name: "Додати до набору test-tools", pressed: false })).toHaveCount(1);
   await expect(page.getByRole("button", { name: ADDED }).first()).toBeFocused();
@@ -180,13 +181,14 @@ test("unknown names are skipped with a warning", async ({ page }) => {
 test("removing plugins keeps the focus and ends with an explanation", async ({ page }) => {
   await store(page, '["test-tools","review-tools"]');
   await openBundle(page);
-  await page.getByRole("button", { name: "Прибрати з набору test-tools" }).click();
+  // With the keyboard: Safari on macOS does not give the focus to a button after a click.
+  await page.getByRole("button", { name: "Прибрати з набору test-tools" }).press("Enter");
   await expect(plugins(page)).toHaveText(["review-tools"]);
   await expect(title(page)).toBeFocused();
   await expect(page.locator("#bundle-status")).toHaveText("Плагіни: 1");
   await expect(page.locator("[data-output=commands]")).not.toContainText("test-tools");
 
-  await page.getByRole("button", { name: "Прибрати з набору review-tools" }).click();
+  await page.getByRole("button", { name: "Прибрати з набору review-tools" }).press("Enter");
   await expect(page.locator("#bundle-empty-text")).toBeFocused();
   await expect(link(page)).toHaveText("Набір: 0");
   await page.getByRole("link", { name: "Знайти плагіни" }).click();
