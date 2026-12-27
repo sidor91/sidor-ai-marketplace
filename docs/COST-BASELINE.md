@@ -1,6 +1,6 @@
 # Cost baseline
 
-**Status: the baseline is measured. No change has been tested yet.** The method and the quality gate were committed before the first run, so that the result could not influence them.
+**Status: the baseline is measured, and one change was tested and accepted.** The method and the quality gate were committed before the first run, so that the result could not influence them.
 
 ## Question
 
@@ -98,14 +98,55 @@ The critical errors were looked for by reading all ten answers and plans, not on
 - **A lower cost alone is therefore no proof of an improvement.** A second series has to start in the same way, and runs with a cold and a warm cache have to be compared separately. "All input tokens" does not depend on the cache.
 - **The first case is steady, the second is not.** In the first one all input tokens differ by less than 1 %, so a small saving can be seen. In the second one a single run needed 12 API calls instead of 7 or 8.
 
-## Change to test
+## Change that was tested
 
-`spec-creator` loads the skill `mermaid-diagram` at every start, although diagrams in a spec are optional. The change: remove it from `skills:`, and let the agent open it with the Skill tool when it draws a diagram.
+`spec-creator` loaded the skill `mermaid-diagram` at every start, although diagrams in a spec are optional. It has 7,201 characters and was part of every API call of the agent.
 
-- The skill has 7,201 characters, roughly 2,400 tokens. They are part of every API call of the agent.
-- Expected: 7 to 11 % lower cost of the first case, and no effect on the second one, which does not use `spec-creator`. The cost may stay within the spread; the number of input tokens should show the difference.
-- Repeated instructions in the agent prompts were the first idea. `spec-creator` and `implementation-planner` have only a few short ones, so removing them would save less.
+**First idea, rejected after one pilot run.** Remove the skill from `skills:`, and let the agent open it with the Skill tool when it draws a diagram. The first prompt of the agent grew from 13,541 to about 15,100 tokens: the description of the tool and its list of all skills take more than the one skill that was removed.
+
+**Tested change.** Remove the skill and add nothing. It is one line in `agents/spec-creator.md`, commit `287c348`.
+
+Repeated instructions in the agent prompts were another candidate. `spec-creator` and `implementation-planner` have only a few short ones, so removing them would save less.
 
 ## Result after the change
 
-Not measured yet. The same tables, then the decision: accepted, rejected, or no measurable effect.
+Same day, same versions and models, same commands. The cache was in the same state as in the baseline: in both cases three runs with a cold cache and two with a warm one. Unlike in the baseline, the two cases ran one after the other, with up to three runs at a time. Medians, with the lowest and highest value in brackets:
+
+| | `spec-creator-asks-about-gap` | Change | `planner-follows-contract` | Change |
+| --- | --- | --- | --- | --- |
+| Cost | $0.185 (0.159 to 0.194) | -10 % | $0.462 (0.442 to 0.487) | +4 % |
+| Duration, seconds | 42 (40 to 45) | -9 % | 98 (94 to 117) | -2 % |
+| Input tokens, not cached | 10 (10 to 10) | 0 % | 20 (18 to 22) | +11 % |
+| Output tokens | 4,238 (3,746 to 4,663) | +2 % | 9,781 (8,980 to 11,432) | 0 % |
+| Cache write tokens | 26,150 (19,021 to 26,248) | -10 % | 53,440 (46,207 to 54,181) | +1 % |
+| Cache read tokens | 50,512 (50,371 to 57,790) | -11 % | 192,005 (154,335 to 242,776) | +22 % |
+| All input tokens | 76,705 (76,531 to 76,825) | **-11 %** | 238,234 (207,793 to 290,759) | +12 % |
+| API calls | 5 (5 to 5) | 0 | 9 (8 to 10) | +1 |
+| Tool calls | 7 (7 to 7) | 0 | 16 (16 to 19) | +1 |
+| Full score | 5 of 5 | same | 5 of 5 | same |
+| Critical errors | 0 | same | 0 | same |
+
+The cost of the first case, separated by the state of the cache:
+
+| Cache | Before | After | Difference |
+| --- | --- | --- | --- |
+| Cold, three runs each | $0.206 (0.206 to 0.211) | $0.186 (0.185 to 0.194) | -10 %, and the ranges do not overlap |
+| Warm, two runs each | $0.159 and $0.164 | $0.159 and $0.166 | None that can be measured |
+
+### Quality gate
+
+| Condition | Result |
+| --- | --- |
+| The pass rate is not lower | Met: 5 of 5 in both cases |
+| No new critical errors | Met. All ten answers and plans were read, and the criteria in the plans were compared with the text of the spec |
+| Lower cost or duration, by more than the spread | Met only with a cold cache. Over all five runs the ranges overlap |
+
+No case draws a diagram, so this was checked with one extra run: `spec-creator` was asked for a spec with a sequence diagram. It wrote a fitting one without the skill. The diagram was read, not rendered.
+
+### Decision
+
+**Accepted.** `spec-creator` reads 11 % fewer input tokens with the same quality. A spec that starts with a cold cache costs about two cents less. With a warm cache there is no measurable saving, because reading from the cache is cheap.
+
+`implementation-planner` does not load the changed file. Its differences show how much runs vary by themselves, and are not an effect of the change. For the whole scenario, about $0.65, the saving is about 3 % at best.
+
+The result rests on five runs per case, on one small project.
