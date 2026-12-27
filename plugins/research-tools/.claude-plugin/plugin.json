@@ -1,11 +1,26 @@
 {
   "name": "research-tools",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Read-only research agent that answers a concrete question about a repository or outside sources with evidence",
   "author": {
     "name": "Serhii Sydorenko"
   },
   "repository": "https://github.com/sidor91/sidor-ai-marketplace",
   "license": "MIT",
-  "keywords": ["research", "investigation", "evidence", "agent"]
+  "keywords": ["research", "investigation", "evidence", "agent"],
+  "metadata": {
+    "catalog": {
+      "descriptionUk": "Агент для досліджень, який лише читає: відповідає на конкретне питання про репозиторій або зовнішні джерела й наводить докази",
+      "keywordsUk": ["дослідження", "дослідити", "ресерч", "пошук інформації", "аналіз", "докази"],
+      "examples": [
+        { "uk": "З'ясуй, скільки кошик тримає зарезервований товар і що його звільняє", "en": "Find out how long a cart holds reserved stock and what releases it" }
+      ],
+      "components": {
+        "agents/researcher": {
+          "descriptionUk": "Досліджує питання в коді, історії Git та інтернеті й повертає звіт із доказами. Файли не змінює",
+          "keywordsUk": ["дослідження", "дослідити", "дослідник", "ресерч", "з'ясувати", "розібратися", "пошук у коді", "пошук в інтернеті", "докази", "джерела", "як працює"]
+        }
+      }
+    }
+  }
 }

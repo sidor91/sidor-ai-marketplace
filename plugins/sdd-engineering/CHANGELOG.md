@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 — 2026-12-27
+
+### Added
+
+- Ukrainian descriptions, keywords and example requests for the plugin catalog, in `metadata.catalog` of `plugin.json`. Claude Code does not read this field, so the plugin works as before.
+
 ## 0.1.0 — 2026-12-27
 
 Early version. `workflow-retro`, eval cases and full documentation come with `1.0.0`.
