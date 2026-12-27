@@ -9,6 +9,8 @@ export interface BundleStore {
   read(): Selection;
   /** False if the browser did not save the bundle: it is then lost with the page. */
   write(plugins: readonly string[]): boolean;
+  /** False after a bundle that the browser did not save. */
+  isSaved(): boolean;
   /** Adds the plugin or, if the bundle has it, removes it. */
   toggle(plugin: string): boolean;
 }
@@ -37,6 +39,10 @@ export function createStore(known: readonly string[], storage: () => KeyValueSto
     } catch {
       unsaved = next;
     }
+    return isSaved();
+  }
+
+  function isSaved(): boolean {
     return unsaved === undefined;
   }
 
@@ -45,7 +51,7 @@ export function createStore(known: readonly string[], storage: () => KeyValueSto
     return write(plugins.includes(plugin) ? plugins.filter((name) => name !== plugin) : [...plugins, plugin]);
   }
 
-  return { read, write, toggle };
+  return { read, write, isSaved, toggle };
 }
 
 /** The stored list as it is; anything that is not a list counts as an empty bundle. */

@@ -1,29 +1,24 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { cards, CODE_REVIEW, expectAccessible, expectNoSideScroll, field, openSearch } from "./helpers.ts";
+import {
+  cards,
+  CODE_REVIEW,
+  expectAccessible,
+  expectNoSideScroll,
+  field,
+  openSearch,
+  removeClipboard,
+  replaceClipboard,
+  selection,
+} from "./helpers.ts";
 import { SITES } from "./sites.ts";
 
 const ADD = "claude plugin marketplace add sidor91/sidor-ai-marketplace";
 const INSTALL = "claude plugin install review-tools@fixture-market";
 const BUTTON = "Встановити плагін review-tools";
 
-/** Every browser protects the clipboard in its own way, so the tests replace it and read what was written. */
-async function replaceClipboard(page: Page): Promise<() => Promise<string[]>> {
-  await page.addInitScript(() => {
-    const copied: string[] = [];
-    Object.assign(window, { copied });
-    const writeText = (text: string): Promise<void> => Promise.resolve(void copied.push(text));
-    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
-  });
-  return () => page.evaluate(() => (window as unknown as { copied: string[] }).copied);
-}
-
-const removeClipboard = (page: Page): Promise<unknown> =>
-  page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true }));
-
 const panel = (page: Page): Locator => page.getByRole("region", { name: BUTTON });
 const copyButtons = (parent: Locator): Locator => parent.getByRole("button", { name: /^(Копіювати|Скопійовано)/ });
 const installSection = (page: Page): Locator => page.locator("#install");
-const selection = (page: Page): Promise<string> => page.evaluate(() => String(getSelection()));
 
 async function openPlugin(page: Page, plugin = "review-tools", lang = "uk"): Promise<void> {
   await page.goto(`${SITES.full.url}${lang}/plugins/${plugin}/`);
@@ -79,8 +74,8 @@ test("the focus is not lost if the card is gone", async ({ page }) => {
 test("what has the focus is not behind the panel", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 600 });
   await openSearch(page, { type: "hook" });
-  await cards(page).first().getByRole("button").click();
-  const last = cards(page).last().getByRole("button");
+  await cards(page).first().getByRole("button").first().click();
+  const last = cards(page).last().getByRole("button").last();
   await last.focus();
   const [button, over] = [await last.boundingBox(), await panel(page).boundingBox()];
   expect((button?.y ?? 0) + (button?.height ?? 0)).toBeLessThanOrEqual(over?.y ?? 0);
@@ -157,7 +152,7 @@ for (const lang of ["uk", "en"]) {
       await replaceClipboard(page);
       await page.setViewportSize({ width, height: 700 });
       await openSearch(page, { type: "skill" }, lang);
-      await cards(page).first().getByRole("button").click();
+      await cards(page).first().getByRole("button").first().click();
       await page.locator("#install-panel [data-copy]").first().click();
       await expect(page.locator("#install-panel").getByRole("status")).not.toBeEmpty();
       await expectAccessible(page);

@@ -1,0 +1,22 @@
+---
+import type { Messages } from "../i18n/index.ts";
+import Icon from "./Icon.astro";
+
+interface Props {
+  sections: { id: string; title: string }[];
+  messages: Messages;
+}
+
+const { sections, messages } = Astro.props;
+const title = messages.plugin.sections;
+---
+
+<nav class="contents wide-only" aria-label={title}>
+  {sections.map(({ id, title }) => <a class="link" href={`#${id}`}>{title}</a>)}
+</nav>
+<details class="contents narrow-only">
+  <summary>{title}<Icon name="expand" size={16} /></summary>
+  <nav aria-label={title}>
+    {sections.map(({ id, title }) => <a class="link" href={`#${id}`}>{title}</a>)}
+  </nav>
+</details>

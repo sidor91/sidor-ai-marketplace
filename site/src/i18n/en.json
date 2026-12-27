@@ -111,6 +111,42 @@
     "readme": "README",
     "external": "This plugin is stored outside this repository, and the catalog does not download it. That is why there is no list of components here and nothing about what the plugin runs. Look at the code in its source before you install it."
   },
+  "bundle": {
+    "link": "Bundle",
+    "add": "Add to bundle",
+    "added": "In bundle",
+    "title": "Bundle for a team",
+    "about": "Choose plugins, look at what they run, and give your team the link, the settings and the commands.",
+    "noScript": "The bundle is kept in your browser, so this page needs JavaScript.",
+    "empty": "The bundle has no plugins yet. Add them with the “Add to bundle” button on a card or on the page of a plugin.",
+    "find": "Find plugins",
+    "pluginsTitle": "Plugins",
+    "plugins": "Plugins: {count}",
+    "remove": "Remove from bundle",
+    "shared": "This bundle is from a link. Your own bundle has not changed.",
+    "replaces": "It now has plugins: {count}. The “Save as mine” button replaces them with this bundle.",
+    "sharedIsMine": "This bundle is from a link. It is the same as your own bundle.",
+    "sharedEmpty": "The link has no plugins from the catalog.",
+    "save": "Save as mine",
+    "openMine": "Open my bundle",
+    "saved": "The bundle is saved in your browser.",
+    "unsaved": "The browser did not allow to save the bundle, so it will be gone with the page. Save the link to the bundle.",
+    "unknown": "These plugins are not in the catalog, so they are skipped: {names}.",
+    "others": "Other unknown names skipped: {count}.",
+    "manual": "The clipboard is unavailable. The text is selected, copy it manually.",
+    "share": {
+      "title": "Link to the bundle",
+      "note": "Opens the same bundle in another browser. The bundle of the person who opens it does not change."
+    },
+    "settings": {
+      "title": "Settings of the repository",
+      "note": "A fragment for the .claude/settings.json file in the repository of the team. If there is such a file already, merge the fragment into it."
+    },
+    "commands": {
+      "title": "Commands for every team member",
+      "note": "The settings alone are not enough: every team member has to install the plugins. Run the commands in a terminal, in the folder of the team repository, separately in each copy of it. Then start a new Claude Code session or run /reload-plugins in it."
+    }
+  },
   "filters": {
     "title": "Filters",
     "titleWithCount": "Filters: {count}",

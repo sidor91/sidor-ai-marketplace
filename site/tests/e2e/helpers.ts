@@ -36,3 +36,20 @@ export async function expectNoSideScroll(page: Page): Promise<void> {
   ]);
   expect(content).toBe(screen);
 }
+
+/** Every browser protects the clipboard in its own way, so the tests replace it and read what was written. */
+export async function replaceClipboard(page: Page): Promise<() => Promise<string[]>> {
+  await page.addInitScript(() => {
+    const copied: string[] = [];
+    Object.assign(window, { copied });
+    const writeText = (text: string): Promise<void> => Promise.resolve(void copied.push(text));
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+  });
+  return () => page.evaluate(() => (window as unknown as { copied: string[] }).copied);
+}
+
+export const removeClipboard = (page: Page): Promise<unknown> =>
+  page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true }));
+
+/** The text that the user has selected on the page. */
+export const selection = (page: Page): Promise<string> => page.evaluate(() => String(getSelection()));

@@ -1,7 +1,9 @@
 ---
 import "../styles/catalog.css";
+import { readCatalog } from "../catalog.ts";
 import { BASE_PATH, SITE_NAME } from "../config.ts";
 import { type Lang, LANGUAGES, type Messages } from "../i18n/index.ts";
+import { bundleHref } from "../links.ts";
 
 interface Props {
   lang: Lang;
@@ -13,6 +15,7 @@ interface Props {
 }
 
 const { lang, messages, title, path = "" } = Astro.props;
+const plugins = readCatalog().artifacts.filter(({ type }) => type === "plugin");
 const languages = Object.entries(LANGUAGES) as [Lang, string][];
 ---
 
@@ -29,6 +32,11 @@ const languages = Object.entries(LANGUAGES) as [Lang, string][];
     <header class="site-header">
       <div class="wrap">
         <a class="site-name" href={`${BASE_PATH}${lang}/`}><strong>{SITE_NAME}</strong> <span class="wide-only muted">{messages.tagline}</span></a>
+        {
+          plugins.length > 0 && (
+            <a id="bundle-link" class="link" href={bundleHref(lang)} data-plugins={plugins.map(({ name }) => name).join(" ")}>{messages.bundle.link}<span data-count /></a>
+          )
+        }
         <nav aria-label={messages.language}>
           {
             languages.map(([code, name]) =>
@@ -43,5 +51,9 @@ const languages = Object.entries(LANGUAGES) as [Lang, string][];
       </div>
     </header>
     <slot />
+    <script>
+      import { connectBundle } from "./BundleButton.ts";
+      connectBundle();
+    </script>
   </body>
 </html>

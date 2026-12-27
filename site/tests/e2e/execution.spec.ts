@@ -94,7 +94,7 @@ test.describe("without JavaScript", () => {
 
 test("the panel of a card leads to the block", async ({ page }) => {
   await openSearch(page, { q: CODE_REVIEW });
-  await cards(page).first().getByRole("button").click();
+  await cards(page).first().getByRole("button").first().click();
   await page.locator("#install-panel").getByRole("link", { name: TITLE }).click();
   await expect(page).toHaveURL(/\/uk\/plugins\/review-tools\/#execution$/);
   await expect(block(page).getByRole("heading", { name: TITLE })).toBeInViewport();

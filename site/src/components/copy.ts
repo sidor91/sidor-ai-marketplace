@@ -1,7 +1,7 @@
 /** Time for a screen reader to notice that the previous message is gone: it may be the same text. */
 const STATUS_DELAY = 100;
 
-/** Connects the copy buttons of a block made by InstallBlock.astro. */
+/** Connects the copy buttons of a block made of CopyButton.astro and texts to copy. */
 export function connectCopy(block: HTMLElement): { reset(): void } {
   const status = block.querySelector("[role=status]") as HTMLElement;
   const rows = [...block.querySelectorAll<HTMLElement>(".command")].map((element) => ({

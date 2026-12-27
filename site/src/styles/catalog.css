@@ -54,7 +54,7 @@
 [hidden] { display: none !important; }
 body { display: flex; flex-direction: column; min-height: 100dvh; margin: 0; font: 400 15px/22px var(--font); color: var(--ink); background: var(--ground); }
 main { flex: 1 0 auto; }
-h1, h2, h3, h4, p, fieldset { margin: 0; }
+h1, h2, h3, h4, h5, p, fieldset { margin: 0; }
 h1 { font-size: 26px; line-height: 32px; font-weight: 650; }
 h2 { font-size: 18px; line-height: 26px; font-weight: 650; }
 .icon { flex: none; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
@@ -68,6 +68,7 @@ h2 { font-size: 18px; line-height: 26px; font-weight: 650; }
 .site-header .wrap { display: flex; align-items: center; gap: 4px 24px; padding-block: 8px; }
 .site-header nav { display: flex; gap: 16px; }
 .site-header :is(a, .current) { padding-block: 10px; }
+#bundle-link { font-weight: 600; white-space: nowrap; }
 .site-name { margin-right: auto; color: var(--ink); text-decoration: none; }
 .site-name strong { font-weight: 700; }
 .current { font-weight: 600; }
@@ -154,7 +155,8 @@ html:has(.filters-dialog[open]) { overflow: hidden; }
 .card-external .icon { margin-top: 1px; }
 .card-plugin { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 16px 14px; font-size: 14px; line-height: 20px; color: var(--muted); background: var(--base); border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .card-plugin .link { font-weight: 600; }
-.card-plugin > .btn:first-child { margin-top: 4px; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; }
+.card-actions:first-child { margin-top: 4px; }
 mark { padding: 1px 2px; font-weight: 600; color: var(--ink); background: var(--mark); text-decoration: underline; text-decoration-color: var(--mark-line); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .partial { margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--control); }
 .partial:first-child { margin-top: 0; }
@@ -181,9 +183,10 @@ mark { padding: 1px 2px; font-weight: 600; color: var(--ink); background: var(--
 .command-label { flex: 1 0 172px; font-size: 14px; line-height: 19px; }
 .command-label strong { font-weight: 600; }
 .command-text { flex: 999 1 240px; min-width: 0; padding: 9px 12px; font: 400 14px/20px var(--mono); white-space: nowrap; overflow-x: auto; background: var(--base); border: 1px solid var(--line); border-radius: var(--radius-control); }
-.command-text::selection { color: var(--on-accent); background: var(--accent); }
+.command-text code { font: inherit; }
+.command-text::selection, .command-text code::selection { color: var(--on-accent); background: var(--accent); }
 .command > .btn { flex: 0 0 136px; }
-.command .btn > :not(.visually-hidden) { display: inline-flex; align-items: center; gap: 6px; }
+.btn > span:not(.visually-hidden) { display: inline-flex; align-items: center; gap: 6px; }
 .command-manual { order: 4; flex: 1 1 100%; font-size: 14px; line-height: 20px; }
 .install-panel { position: sticky; bottom: 0; max-height: 80dvh; overflow-y: auto; background: var(--surface); border-top: 2px solid var(--ink); }
 .install-panel:focus-visible { outline-offset: -3px; }
@@ -222,11 +225,12 @@ summary::-webkit-details-marker { display: none; }
 /* What the plugin runs: the only section with a heavy border. */
 .execution { background: var(--surface); border: 2px solid var(--ink); border-radius: var(--radius-card); }
 .execution-head { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px; }
+.execution h4 { font-size: 16px; line-height: 24px; font-weight: 650; }
 .execution-head p { max-width: 90ch; }
 .execution-external { display: flex; gap: 8px; }
 .execution-external .icon { margin-top: 2px; }
 .execution-group { display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 14px 20px; border-top: 1px solid var(--line); }
-.execution-group h3 { flex: 1 1 200px; font-size: 15px; line-height: 22px; font-weight: 650; }
+.execution-group :is(h3, h5) { flex: 1 1 200px; font-size: 15px; line-height: 22px; font-weight: 650; }
 .execution-group ul { flex: 999 1 380px; display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 0; padding: 0; line-height: 24px; list-style: none; }
 .execution-group li { display: flex; flex-direction: column; gap: 4px; }
 .execution-group strong { font-weight: 600; }
@@ -246,6 +250,19 @@ summary::-webkit-details-marker { display: none; }
 .component:target { background: var(--accent-soft); outline: 2px solid var(--accent); outline-offset: -1px; border-radius: var(--radius-control); }
 .component:target .component-note { display: block; }
 
+/* Bundle for a team */
+.bundle-shared { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 14px 20px; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius-card); }
+.bundle-shared p { flex: 1 1 380px; }
+.bundle-notices { display: flex; flex-direction: column; gap: 8px; }
+.bundle-plugins, .bundle-output { display: flex; flex-direction: column; gap: 14px; }
+.bundle-list { display: flex; flex-direction: column; gap: 32px; }
+.bundle-item { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.bundle-item-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 24px; }
+.bundle-item-head > div { flex: 1 1 300px; min-width: 0; }
+.bundle-item h3 { font-size: 20px; line-height: 26px; font-weight: 650; }
+.bundle-output .command { align-items: flex-start; }
+.bundle-output .command-label { flex: 1 1 300px; max-width: 70ch; margin-right: auto; font-size: 15px; line-height: 22px; }
+.bundle-output .command-text { order: 3; flex: 1 1 100%; margin: 0; white-space: pre; }
 
 /* README of a plugin */
 #readme { display: flex; flex-direction: column; gap: 14px; }
@@ -288,7 +305,7 @@ summary::-webkit-details-marker { display: none; }
   .wrap { padding-inline: 16px; }
   .wide-only, .side { display: none; }
   .btn, .chip, .check, .seg label { min-height: 44px; }
-  .card-plugin > .btn { width: 100%; }
+  .card-actions, .card-actions .btn { width: 100%; }
   .command-text { order: 3; flex-basis: 100%; }
   .command-label { flex: 1 1 110px; }
   .install-panel .install { flex-basis: 100%; }

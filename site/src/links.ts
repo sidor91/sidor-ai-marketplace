@@ -13,6 +13,11 @@ export function pluginHref(lang: string, plugin: string): string {
   return `${BASE_PATH}${lang}/plugins/${encodeURIComponent(plugin)}/`;
 }
 
+/** The page of the bundle: the user's own one, or another one if its query string is added. */
+export function bundleHref(lang: string): string {
+  return `${BASE_PATH}${lang}/bundle/`;
+}
+
 /** The page of a plugin; for a component, its place on the page of its plugin. */
 export function artifactHref(lang: string, artifact: Component): string {
   const page = pluginHref(lang, artifact.plugin);

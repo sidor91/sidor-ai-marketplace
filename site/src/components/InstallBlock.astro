@@ -1,7 +1,7 @@
 ---
 import type { Messages } from "../i18n/index.ts";
 import { addCommand, installCommand, PLACES } from "../install.ts";
-import Icon from "./Icon.astro";
+import CopyButton from "./CopyButton.astro";
 
 interface Props {
   repo: string;
@@ -51,11 +51,7 @@ const steps = PLACES.map((place) => ({
               <span class="muted">{note}</span>
             </p>
             <code class="command-text" tabindex="0" data-step={step}>{command}</code>
-            <button type="button" class="btn needs-script" data-copy>
-              <span class="copy-idle"><Icon name="copy" size={16} />{text.copy}</span>
-              <span class="copy-done" hidden><Icon name="check" size={16} />{text.copied}</span>
-              <span class="visually-hidden">{label}</span>
-            </button>
+            <CopyButton {label} {messages} />
             <p class="command-manual" hidden>{text.manual}</p>
           </div>
         ))}

@@ -7,13 +7,17 @@ import Icon from "./Icon.astro";
 interface Props {
   /** Without it, the plugin is from an external source and its files were not read. */
   execution?: PluginExecution;
+  /** Set on the bundle page, where every plugin has such a block under its own heading. */
+  plugin?: string;
   messages: Messages;
 }
 
 /** The events whose matcher is a name of a tool. Other events compare it with something else. */
 const TOOL_EVENTS = ["PreToolUse", "PostToolUse", "PostToolUseFailure", "PermissionRequest", "PermissionDenied"];
 
-const { execution, messages } = Astro.props;
+const { execution, plugin, messages } = Astro.props;
+const [Title, Group] = plugin === undefined ? (["h2", "h3"] as const) : (["h4", "h5"] as const);
+const titleId = plugin === undefined ? "execution-title" : `execution-title-${plugin}`;
 const text = messages.execution;
 const isEmpty =
   execution !== undefined &&
@@ -28,9 +32,13 @@ const isToolEvent = ({ event }: HookRun): boolean => TOOL_EVENTS.includes(event)
 ---
 
 {/* Only facts from the files of the plugin, and only as text. The block does not judge them. */}
-<section id="execution" class="execution" aria-labelledby="execution-title">
+<section
+  id={plugin === undefined ? "execution" : undefined}
+  class="execution"
+  aria-labelledby={plugin === undefined ? titleId : `plugin-${plugin} ${titleId}`}
+>
   <div class="execution-head">
-    <h2 id="execution-title">{text.title}</h2>
+    <Title id={titleId}>{text.title}</Title>
     {
       execution === undefined ? (
         <>
@@ -48,7 +56,7 @@ const isToolEvent = ({ event }: HookRun): boolean => TOOL_EVENTS.includes(event)
   {
     execution && execution.hooks.length > 0 && (
       <div class="execution-group">
-        <h3>{text.hooks}</h3>
+        <Group>{text.hooks}</Group>
         <ul>
           {execution.hooks.map((hook) => (
             <li>
@@ -79,7 +87,7 @@ const isToolEvent = ({ event }: HookRun): boolean => TOOL_EVENTS.includes(event)
   {
     execution && execution.servers.length > 0 && (
       <div class="execution-group">
-        <h3>{text.servers}</h3>
+        <Group>{text.servers}</Group>
         <ul>
           {execution.servers.map(({ name, start, env, headers, headersCommand }) => (
             <li>
@@ -98,7 +106,7 @@ const isToolEvent = ({ event }: HookRun): boolean => TOOL_EVENTS.includes(event)
   {
     execution && execution.shell.length > 0 && (
       <div class="execution-group">
-        <h3>{text.shell}</h3>
+        <Group>{text.shell}</Group>
         <ul>
           {execution.shell.flatMap(({ component, commands }) =>
             commands.map((command) => (
@@ -114,7 +122,7 @@ const isToolEvent = ({ event }: HookRun): boolean => TOOL_EVENTS.includes(event)
   {
     execution && execution.allowedTools.length > 0 && (
       <div class="execution-group">
-        <h3>{text.allowedTools}</h3>
+        <Group>{text.allowedTools}</Group>
         <ul>
           {execution.allowedTools.map(({ component, tools }) => (
             <li>
@@ -128,7 +136,7 @@ const isToolEvent = ({ event }: HookRun): boolean => TOOL_EVENTS.includes(event)
   {
     execution && execution.agents.length > 0 && (
       <div class="execution-group">
-        <h3>{text.agents}</h3>
+        <Group>{text.agents}</Group>
         <ul>
           {execution.agents.map(({ name, tools, disallowed }) => (
             <li>
@@ -143,7 +151,7 @@ const isToolEvent = ({ event }: HookRun): boolean => TOOL_EVENTS.includes(event)
   {
     execution && hasOther && (
       <div class="execution-group">
-        <h3>{text.other}</h3>
+        <Group>{text.other}</Group>
         <ul>
           {execution.modules.map((file) => <li><p>{text.module} <code class="code">{file}</code></p></li>)}
           {execution.lspServers.map(({ name, command, env }) => (

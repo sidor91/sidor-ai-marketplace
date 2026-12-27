@@ -1,6 +1,8 @@
 ---
 import { readCatalog, readPluginDetails, readPluginExecutions, readPluginReadmes } from "../../../catalog.ts";
+import BundleButton from "../../../components/BundleButton.astro";
 import ComponentList from "../../../components/ComponentList.astro";
+import Contents from "../../../components/Contents.astro";
 import ExecutionBlock from "../../../components/ExecutionBlock.astro";
 import Icon from "../../../components/Icon.astro";
 import InstallBlock from "../../../components/InstallBlock.astro";
@@ -123,22 +125,11 @@ const hasContents = !source;
           )
         }
       </dl>
+      <BundleButton plugin={plugin.name} {messages} />
     </div>
     <div class:list={["plugin-body", { "has-contents": hasContents }]}>
       {
-        hasContents && (
-          <>
-            <nav class="contents wide-only" aria-label={text.sections}>
-              {sections.map(({ id, title }) => <a class="link" href={`#${id}`}>{title}</a>)}
-            </nav>
-            <details class="contents narrow-only">
-              <summary>{text.sections}<Icon name="expand" size={16} /></summary>
-              <nav aria-label={text.sections}>
-                {sections.map(({ id, title }) => <a class="link" href={`#${id}`}>{title}</a>)}
-              </nav>
-            </details>
-          </>
-        )
+        hasContents && <Contents {sections} {messages} />
       }
       <div class="plugin-sections">
         <section id="install">

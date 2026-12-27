@@ -1,0 +1,23 @@
+---
+import type { Messages } from "../i18n/index.ts";
+import CopyButton from "./CopyButton.astro";
+
+interface Props {
+  id: "share" | "settings" | "commands";
+  messages: Messages;
+}
+
+const { id, messages } = Astro.props;
+const { title, note } = messages.bundle[id];
+---
+
+{/* A text to copy; BundlePage.ts fills it. */}
+<section {id} class="bundle-output" aria-labelledby={`${id}-title`}>
+  <h2 id={`${id}-title`}>{title}</h2>
+  <div class="command">
+    <p class="command-label">{note}</p>
+    <CopyButton label={title} {messages} />
+    <pre class="command-text" tabindex="0" role="group" aria-labelledby={`${id}-title`}><code data-output={id}></code></pre>
+    <p class="command-manual" hidden>{messages.bundle.manual}</p>
+  </div>
+</section>

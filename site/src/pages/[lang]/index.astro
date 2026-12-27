@@ -1,5 +1,6 @@
 ---
 import { facetsOf, readCatalog } from "../../catalog.ts";
+import EmptyCatalog from "../../components/EmptyCatalog.astro";
 import Filters from "../../components/Filters.astro";
 import Icon from "../../components/Icon.astro";
 import InstallPanel from "../../components/InstallPanel.astro";
@@ -20,13 +21,7 @@ const repository = `https://github.com/${REPO}`;
 <Layout lang={lang} messages={messages}>
   {
     catalog.artifacts.length === 0 ? (
-      <main class="wrap empty-catalog">
-        <h1>{messages.empty.title}</h1>
-        <p>{messages.empty.text}</p>
-        <a class="link repository" href={repository}>
-          {messages.openRepository} <Icon name="external" size={16} />
-        </a>
-      </main>
+      <EmptyCatalog {messages} />
     ) : (
       <main class="wrap search-page">
         <noscript>

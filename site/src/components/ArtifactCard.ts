@@ -3,6 +3,7 @@ import type { Artifact } from "../indexer/types.ts";
 import { artifactHref, pluginHref } from "../links.ts";
 import type { Hit } from "../search/engine.ts";
 import { type Fragment, findSnippet } from "../search/snippet.ts";
+import { bundleButton } from "./BundleButton.ts";
 import { button, h, icon } from "./dom.ts";
 
 /** An external plugin has no files here, so the index points at its marketplace entry. */
@@ -43,8 +44,13 @@ export function artifactCard(
       type === "plugin"
         ? undefined
         : h("p", {}, ...fromPlugin(messages.card.fromPlugin, plugin, pluginHref(lang, plugin))),
-      // Only a whole plugin can be installed, so the button of a component names its plugin too.
-      button("btn btn-main", () => onInstall(artifact), fill(messages.install.title, { plugin })),
+      h(
+        "div",
+        { class: "card-actions" },
+        // Only a whole plugin can be installed, so the button of a component names its plugin too.
+        button("btn btn-main", () => onInstall(artifact), fill(messages.install.title, { plugin })),
+        bundleButton(plugin, messages),
+      ),
     ),
   );
 }
