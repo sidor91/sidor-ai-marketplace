@@ -237,6 +237,64 @@ test('DevDigest leftovers are rejected', async (t) => {
   });
 });
 
+test('YAML must be valid', async (t) => {
+  const skill = 'plugins/demo/skills/one/SKILL.md';
+  const evalCase = 'plugins/demo/evals/one/case.yaml';
+  const unquoted = 'description: Use for a unit test: which cases';
+  const quoted = 'description: "Use for a unit test: which cases"';
+
+  const invalid = {
+    'skill frontmatter': [skill, `---\nname: one\n${unquoted}\n---\n\nBody\n`, 3],
+    'frontmatter with CRLF': [skill, `---\r\nname: one\r\n${unquoted}\r\n---\r\n`, 3],
+    'frontmatter of any other .md file': ['plugins/demo/docs/notes.md', `---\n${unquoted}\n---\n`, 2],
+    'a .yaml file': [evalCase, `name: one\n${unquoted}\n`, 2],
+    'a .yml file': ['plugins/demo/config.yml', `${unquoted}\n`, 1],
+    'the second document of a file': [evalCase, `name: one\n---\n${unquoted}\n`, 3],
+  };
+  for (const [title, [path, content, line]] of Object.entries(invalid)) {
+    await t.test(`rejects: ${title}`, (t) => {
+      const root = marketplace(t, { [path]: content });
+      assertOneProblem(root, new RegExp(`^${path.replaceAll('.', '\\.')}:${line}: `), /mapping values are not allowed/);
+    });
+  }
+  await t.test('rejects: frontmatter that is never closed', (t) => {
+    const root = marketplace(t, { [skill]: `---\n${quoted}\n\nBody\n` });
+    assertOneProblem(root, /^plugins\/demo\/skills\/one\/SKILL\.md:1: /, /closing ---/);
+  });
+  await t.test('reports every broken file', (t) => {
+    const root = marketplace(t, {
+      [skill]: `---\n${unquoted}\n---\n`,
+      [evalCase]: `${unquoted}\n`,
+      'plugins/other/.claude-plugin/plugin.json': manifest({ name: 'other' }),
+      'plugins/other/config.yml': `${unquoted}\n`,
+    });
+    assert.equal(checkMarketplace(root).length, 3);
+  });
+
+  const valid = {
+    'a quoted value': [skill, `---\n${quoted}\n---\n`],
+    'a value with non-ASCII text': [skill, '---\ndescription: "Тест: приклад"\n---\n'],
+    'empty frontmatter': [skill, '---\n---\n'],
+    'the body of an .md file': [skill, `---\n${quoted}\n---\n\n${unquoted}\n\n---\n\n${unquoted}\n`],
+    'an .md file without frontmatter': ['plugins/demo/README.md', `# Demo\n\n---\n${unquoted}\n---\n`],
+    'a quoted value in a .yaml file': [evalCase, `${quoted}\n`],
+    'eval results': ['plugins/demo/evals/results/run/case.yaml', `${unquoted}\n`],
+    'node_modules': ['plugins/demo/node_modules/x/config.yml', `${unquoted}\n`],
+  };
+  for (const [title, [path, content]] of Object.entries(valid)) {
+    await t.test(`accepts: ${title}`, (t) => {
+      assert.deepEqual(checkMarketplace(marketplace(t, { [path]: content })), []);
+    });
+  }
+
+  await t.test('fails when Ruby is not installed', (t) => {
+    const root = marketplace(t, { [skill]: `---\n${quoted}\n---\n` });
+    const run = spawnSync(process.execPath, [script, root], { encoding: 'utf8', env: { ...process.env, PATH: root } });
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /Ruby/);
+  });
+});
+
 test('every problem is reported, not only the first', (t) => {
   const root = marketplace(t, {
     'plugins/demo/.claude-plugin/plugin.json': manifest({ version: undefined }),
