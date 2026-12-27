@@ -1,0 +1,31 @@
+---
+import "../styles/catalog.css";
+import { BASE_PATH, SITE_NAME } from "../config.ts";
+
+/** A page that has no language of its own. Its addresses are absolute: GitHub Pages shows 404.html at any path. */
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="site-name" href={BASE_PATH}><strong>{SITE_NAME}</strong></a>
+      </div>
+    </header>
+    <main class="wrap bare-page">
+      <slot />
+    </main>
+  </body>
+</html>

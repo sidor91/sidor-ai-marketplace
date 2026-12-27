@@ -2,8 +2,9 @@
 import "../styles/catalog.css";
 import { readCatalog } from "../catalog.ts";
 import { BASE_PATH, SITE_NAME } from "../config.ts";
-import { type Lang, LANGUAGES, type Messages } from "../i18n/index.ts";
+import type { Lang, Messages } from "../i18n/index.ts";
 import { bundleHref } from "../links.ts";
+import LanguageSwitch from "./LanguageSwitch.astro";
 
 interface Props {
   lang: Lang;
@@ -16,7 +17,6 @@ interface Props {
 
 const { lang, messages, title, path = "" } = Astro.props;
 const plugins = readCatalog().artifacts.filter(({ type }) => type === "plugin");
-const languages = Object.entries(LANGUAGES) as [Lang, string][];
 ---
 
 <!doctype html>
@@ -37,23 +37,15 @@ const languages = Object.entries(LANGUAGES) as [Lang, string][];
             <a id="bundle-link" class="link" href={bundleHref(lang)} data-plugins={plugins.map(({ name }) => name).join(" ")}>{messages.bundle.link}<span data-count /></a>
           )
         }
-        <nav aria-label={messages.language}>
-          {
-            languages.map(([code, name]) =>
-              code === lang ? (
-                <span class="wide-only current" aria-current="true">{name}</span>
-              ) : (
-                <a class="link" href={`${BASE_PATH}${code}/${path}`} lang={code} hreflang={code} data-language>{name}</a>
-              ),
-            )
-          }
-        </nav>
+        <LanguageSwitch {lang} {path} {messages} />
       </div>
     </header>
     <slot />
     <script>
       import { connectBundle } from "./BundleButton.ts";
+      import { connectLanguageSwitch } from "./LanguageSwitch.ts";
       connectBundle();
+      connectLanguageSwitch();
     </script>
   </body>
 </html>

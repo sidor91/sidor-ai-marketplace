@@ -5,6 +5,7 @@ import { fill, messagesFor } from "../i18n/index.ts";
 import { BUNDLE_CHANGE, ownBundle, showBundle } from "./BundleButton.ts";
 import { connectCopy } from "./copy.ts";
 import { byId, h, icon } from "./dom.ts";
+import { keepAddress } from "./LanguageSwitch.ts";
 
 /** Shows the user's own bundle or the one from the link. The page has a template for every plugin. */
 export function startBundlePage(): void {
@@ -49,6 +50,7 @@ export function startBundlePage(): void {
     isJustSaved = own.write(shared.plugins);
     // The link stays in the history: "Back" opens it again.
     if (isJustSaved) history.pushState(null, "", location.pathname);
+    keepAddress();
     showBundle();
     if (isJustSaved) page.heading.focus();
     page.status.textContent = isJustSaved ? text.saved : text.unsaved;

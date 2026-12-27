@@ -1,9 +1,8 @@
 import en from "./en.json" with { type: "json" };
+import { type Lang, LANGUAGES } from "./languages.ts";
 import uk from "./uk.json" with { type: "json" };
 
-export const LANGUAGES = { uk: "Українська", en: "English" } as const;
-
-export type Lang = keyof typeof LANGUAGES;
+export { type Lang, LANGUAGES };
 export type Messages = typeof uk;
 
 const MESSAGES: Record<Lang, Messages> = { uk, en };

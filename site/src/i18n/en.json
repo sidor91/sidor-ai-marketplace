@@ -195,5 +195,10 @@
   "empty": {
     "title": "No plugins yet",
     "text": "As soon as a plugin appears in the repository, you can find it here."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "There is nothing at this address. The plugin may have been renamed or removed from the catalog.",
+    "search": "Go to search"
   }
 }

@@ -1,27 +1,28 @@
 ---
-import { BASE_PATH, SITE_NAME } from "../config.ts";
-import { LANGUAGES } from "../i18n/index.ts";
+import BarePage from "../components/BarePage.astro";
+import { SITE_NAME } from "../config.ts";
+import { type Lang, LANGUAGES, messagesFor } from "../i18n/index.ts";
+import { searchHref } from "../links.ts";
+
+const languages = Object.entries(LANGUAGES) as [Lang, string][];
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{SITE_NAME}</title>
-  </head>
-  <body>
-    <main>
-      <h1>{SITE_NAME}</h1>
-      <ul>
-        {
-          Object.entries(LANGUAGES).map(([code, name]) => (
-            <li>
-              <a href={`${BASE_PATH}${code}/`} lang={code} hreflang={code}>{name}</a>
-            </li>
-          ))
-        }
-      </ul>
-    </main>
-  </body>
-</html>
+{/* The script opens the page in the language of the browser; without it, the user chooses. */}
+<BarePage title={SITE_NAME}>
+  <h1>{SITE_NAME}</h1>
+  {
+    languages.map(([lang, name]) => (
+      <section {lang}>
+        <p>{messagesFor(lang).tagline}</p>
+        <a class="btn btn-main" href={searchHref(lang)} hreflang={lang}>{name}</a>
+      </section>
+    ))
+  }
+  <script>
+    import { BASE_PATH } from "../config.ts";
+    import { preferredLang } from "../i18n/languages.ts";
+    const { search, hash } = location;
+    // Without a new entry in the history, so that "Back" does not return here.
+    location.replace(`${BASE_PATH}${preferredLang(navigator.languages)}/${search}${hash}`);
+  </script>
+</BarePage>

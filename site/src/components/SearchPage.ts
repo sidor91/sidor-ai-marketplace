@@ -16,6 +16,7 @@ import { button, byId, h, icon } from "./dom.ts";
 import { emptyState } from "./EmptyState.ts";
 import { connectFilters, type FilterGroup } from "./Filters.ts";
 import { connectInstallPanel } from "./InstallPanel.ts";
+import { keepAddress } from "./LanguageSwitch.ts";
 
 /** Browsers limit how often a page may change its address, so typing does it with a delay. */
 const ADDRESS_DELAY = 300;
@@ -44,7 +45,6 @@ export function startSearchPage(): void {
     openFiltersText: byId("open-filters-text"),
     chips: byId("chips"),
     results: byId("results"),
-    languageLinks: [...document.querySelectorAll<HTMLAnchorElement>("a[data-language]")],
     statuses: [...document.querySelectorAll("[role=status]")],
   };
   const skeleton = [...page.results.childNodes];
@@ -157,6 +157,7 @@ export function startSearchPage(): void {
     const url = `${location.pathname}${query}`;
     if (asNewEntry) history.pushState(null, "", url);
     else history.replaceState(null, "", url);
+    keepAddress();
     return true;
   }
 
@@ -168,7 +169,6 @@ export function startSearchPage(): void {
     const labels = selected.map(({ group, value }) => filters.labelOf(group, value));
 
     filters.show(state, queryTypes);
-    for (const link of page.languageLinks) link.search = formatState(state);
 
     page.queryTypes.hidden = queryTypes.length === 0;
     page.queryTypes.replaceChildren(
