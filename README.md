@@ -21,26 +21,26 @@ Then install a plugin from it:
 claude plugin install engineering-paved-path@sidor-ai
 ```
 
-## Add a plugin
-
-1. Put it in `plugins/<plugin-name>/` with its manifest in `.claude-plugin/plugin.json`. The manifest must have a `version`. The first release is `1.0.0`; a plugin that is merged before it is complete has `0.x.y` and gets no tag.
-2. Keep `skills/`, `agents/` and `hooks/` in the plugin root, not inside `.claude-plugin/`.
-3. Add an entry to `.claude-plugin/marketplace.json` with `"source": "./plugins/<plugin-name>"`, using the same name as in `plugin.json`. Do not repeat `version` there.
-4. Add a `README.md` and a `CHANGELOG.md` to the plugin.
-5. Validate the marketplace and the plugin:
+## Update a plugin
 
 ```bash
-claude plugin validate .
-claude plugin validate ./plugins/<plugin-name>
-node scripts/check-plugins.mjs
+claude plugin marketplace update sidor-ai
 ```
-
-## Versions and releases
-
-Every plugin has its own [semantic version](https://semver.org), and its `CHANGELOG.md` lists what changed in each one. Installed plugins update only when the version goes up.
-
-Each release has a Git tag `<plugin>--v<version>`, for example `my-plugin--v1.2.0`. After the change is merged into `main`, create the tag from there:
 
 ```bash
-claude plugin tag plugins/<plugin-name> --push
+claude plugin update engineering-paved-path@sidor-ai
 ```
+
+Start a new session afterwards. To go back to an earlier version, see [Return to an earlier version](docs/RELEASES.md#return-to-an-earlier-version).
+
+## Documentation
+
+| Document | What it is for |
+| --- | --- |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Change a plugin or add one: steps, checks, eval cases, pull request checklist |
+| [docs/PLUGIN-GUIDELINES.md](docs/PLUGIN-GUIDELINES.md) | Rules for the files of a plugin: layout, manifest, dependencies, paths |
+| [docs/RELEASES.md](docs/RELEASES.md) | Versions, tags, updates, channels and the return to an earlier version |
+| [docs/SECURITY.md](docs/SECURITY.md) | Report a problem, rules for secrets and permissions, what to do after an unsafe release |
+| [docs/COST-BASELINE.md](docs/COST-BASELINE.md) | How the cost of the `sdd-engineering` workflow is measured. Not measured yet |
+
+Every plugin has its own [semantic version](https://semver.org) and `CHANGELOG.md`.
