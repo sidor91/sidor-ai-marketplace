@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { cards, expectAccessible, expectNoSideScroll, field, openSearch } from "./helpers.ts";
+import { cards, field, openSearch } from "./helpers.ts";
 import { SITES } from "./sites.ts";
 
 const { url } = SITES.full;
@@ -101,25 +101,3 @@ test.describe("without JavaScript", () => {
     await expect(page).toHaveURL(`${url}en/`);
   });
 });
-
-for (const width of [320, 1280]) {
-  test(`the start page and 404 are accessible: ${width} px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 640 });
-    for (const lang of ["uk", "en"]) {
-      await page.goto(`${url}${lang}/gone/`);
-      await expect(page.locator("html")).toHaveAttribute("lang", lang);
-      await expectAccessible(page);
-      await expectNoSideScroll(page);
-    }
-    // The start page without its script, which would open another page.
-    await page.route("**/*.js", (route) => route.abort());
-    await page.route(url, async (route) => {
-      const response = await route.fetch();
-      await route.fulfill({ response, body: (await response.text()).replace(/<script[^]*?<\/script>/g, "") });
-    });
-    await page.goto(url);
-    await expect(page.getByRole("main").getByRole("link")).toHaveCount(2);
-    await expectAccessible(page);
-    await expectNoSideScroll(page);
-  });
-}

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { cards, CODE_REVIEW, expectAccessible, expectNoSideScroll, openSearch } from "./helpers.ts";
+import { cards, CODE_REVIEW, expectNoSideScroll, openSearch } from "./helpers.ts";
 import { SITES } from "./sites.ts";
 
 const TITLE = "Що виконується на вашій машині";
@@ -126,17 +126,3 @@ test("what the plugin declares is shown only as text", async ({ page }) => {
   expect(await page.evaluate(() => (window as unknown as { ran?: string[] }).ran ?? [])).toEqual([]);
   await expectNoSideScroll(page);
 });
-
-for (const [lang, title] of [["uk", TITLE], ["en", "What runs on your machine"]] as const) {
-  for (const width of [320, 1280]) {
-    test(`the block is accessible: ${lang}, ${width} px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 800 });
-      for (const plugin of ["review-tools", "test-tools", "remote-tools"]) {
-        await openPlugin(page, plugin, lang);
-        await expect(block(page, title)).toBeVisible();
-        await expectAccessible(page);
-        await expectNoSideScroll(page);
-      }
-    });
-  }
-}

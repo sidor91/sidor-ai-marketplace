@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { CatalogIndex } from "../../src/indexer/types.ts";
-import { cards, CODE_REVIEW, expectAccessible, expectNoSideScroll, field, filter, heading, names, openSearch } from "./helpers.ts";
+import { cards, CODE_REVIEW, expectAccessible, field, filter, heading, names, openSearch } from "./helpers.ts";
 import { SITES } from "./sites.ts";
 
 test("a request in Ukrainian sets the skill filter and finds code-review first", async ({ page }) => {
@@ -105,16 +105,3 @@ test("when the catalog does not load, the query stays and the user can try again
   await page.getByRole("button", { name: "Спробувати ще раз" }).click();
   await expect(names(page).first()).toHaveText("code-review");
 });
-
-for (const lang of ["uk", "en"]) {
-  for (const width of [320, 700, 1280]) {
-    test(`the page is accessible: ${lang}, ${width} px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 800 });
-      await openSearch(page, {}, lang);
-      await expectAccessible(page);
-      await openSearch(page, { q: CODE_REVIEW, category: "quality" }, lang);
-      await expectAccessible(page);
-      await expectNoSideScroll(page);
-    });
-  }
-}

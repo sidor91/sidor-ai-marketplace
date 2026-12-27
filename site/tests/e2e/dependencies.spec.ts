@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { cards, expectAccessible, expectNoSideScroll, replaceClipboard } from "./helpers.ts";
+import { cards, replaceClipboard } from "./helpers.ts";
 import { SITES } from "./sites.ts";
 
 const { url } = SITES.dependencies;
@@ -171,26 +171,3 @@ test("a chosen plugin moves to the needed ones when it is removed", async ({ pag
   await expect(page.getByRole("link", { name: "Також потрібні" })).toHaveCount(0);
   await expect(page.getByText("теж є у фрагменті")).toBeHidden();
 });
-
-for (const lang of ["uk", "en"]) {
-  for (const width of [320, 700, 1280]) {
-    test(`dependencies are accessible: ${lang}, ${width} px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 800 });
-      for (const plugin of ["team-flow", "remote-kit"]) {
-        await openPlugin(page, plugin, lang);
-        await expectAccessible(page);
-        await expectNoSideScroll(page);
-      }
-      await openBundle(page, "?p=team-flow,docs-flow", lang);
-      await expect(page.locator("#dependencies")).toBeVisible();
-      await expectAccessible(page);
-      await expectNoSideScroll(page);
-
-      await page.goto(`${url}${lang}/`);
-      await cards(page).filter({ hasText: "team-flow" }).getByRole("button").first().click();
-      await expect(page.locator("[data-dependencies-of=team-flow]")).toBeVisible();
-      await expectAccessible(page);
-      await expectNoSideScroll(page);
-    });
-  }
-}

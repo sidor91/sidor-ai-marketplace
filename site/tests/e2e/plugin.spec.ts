@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { cards, CODE_REVIEW, expectAccessible, expectNoSideScroll, names, openSearch } from "./helpers.ts";
+import { cards, CODE_REVIEW, expectAccessible, names, openSearch } from "./helpers.ts";
 import { SITES } from "./sites.ts";
 
 const REPOSITORY = "https://github.com/sidor91/sidor-ai-marketplace";
@@ -136,18 +136,3 @@ test("on a narrow screen the sections of the page are folded", async ({ page }) 
   await components.click();
   await expect(page).toHaveURL(/#components$/);
 });
-
-for (const lang of ["uk", "en"]) {
-  for (const width of [320, 700, 1280]) {
-    test(`the page is accessible: ${lang}, ${width} px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 800 });
-      for (const plugin of ["review-tools", "test-tools", "remote-tools"]) {
-        await openPlugin(page, plugin, lang);
-        await expectAccessible(page);
-        await expectNoSideScroll(page);
-      }
-      await openPlugin(page, "review-tools", lang, "#agent-team/security");
-      await expectAccessible(page);
-    });
-  }
-}

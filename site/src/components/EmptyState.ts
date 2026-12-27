@@ -24,11 +24,12 @@ export function emptyState(query: string, filters: string[], messages: Messages,
           href: issueUrl(REPO, asked, filters, messages.issue),
           target: "_blank",
           rel: "noopener noreferrer",
+          "aria-describedby": "suggest-note",
         },
         text.suggest,
         icon("external", 16),
       ),
-      h("p", {}, asked ? text.suggestQueryNote : text.suggestNote),
+      h("p", { id: "suggest-note" }, asked ? text.suggestQueryNote : text.suggestNote),
     ),
   );
 }

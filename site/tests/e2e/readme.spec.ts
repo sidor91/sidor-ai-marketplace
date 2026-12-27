@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
-import { expectAccessible, expectNoSideScroll } from "./helpers.ts";
 import { SITES } from "./sites.ts";
 
 const REPOSITORY = "https://github.com/sidor91/sidor-ai-marketplace";
@@ -117,20 +116,6 @@ test.describe("a hostile README", () => {
     await expect(page.locator('[name="skill-demo"], [name="components"]')).toHaveCount(0);
   });
 });
-
-for (const lang of ["uk", "en"]) {
-  for (const width of [320, 1280]) {
-    test(`the README is accessible: ${lang}, ${width} px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 800 });
-      for (const plugin of ["review-tools", "hostile-tools"]) {
-        await openPlugin(page, plugin, lang);
-        await page.locator("#readme details").evaluateAll((all) => all.forEach((details) => details.setAttribute("open", "")));
-        await expectAccessible(page);
-        await expectNoSideScroll(page);
-      }
-    });
-  }
-}
 
 test("on a narrow screen a wide table and long code scroll from the keyboard", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });

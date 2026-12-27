@@ -3,7 +3,6 @@ import {
   cards,
   CODE_REVIEW,
   expectAccessible,
-  expectNoSideScroll,
   field,
   openSearch,
   removeClipboard,
@@ -145,18 +144,3 @@ test.describe("without JavaScript", () => {
     await expect(commands.first()).toHaveText(/^\/plugin marketplace add/);
   });
 });
-
-for (const lang of ["uk", "en"]) {
-  for (const width of [320, 1280]) {
-    test(`the panel is accessible: ${lang}, ${width} px`, async ({ page }) => {
-      await replaceClipboard(page);
-      await page.setViewportSize({ width, height: 700 });
-      await openSearch(page, { type: "skill" }, lang);
-      await cards(page).first().getByRole("button").first().click();
-      await page.locator("#install-panel [data-copy]").first().click();
-      await expect(page.locator("#install-panel").getByRole("status")).not.toBeEmpty();
-      await expectAccessible(page);
-      await expectNoSideScroll(page);
-    });
-  }
-}

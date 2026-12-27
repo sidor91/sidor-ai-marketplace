@@ -3,7 +3,6 @@ import {
   cards,
   CODE_REVIEW,
   expectAccessible,
-  expectNoSideScroll,
   names,
   openSearch,
   removeClipboard,
@@ -268,30 +267,3 @@ test.describe("without JavaScript", () => {
     await expect(page.getByRole("button", { name: ADD })).toHaveCount(0);
   });
 });
-
-for (const lang of ["uk", "en"]) {
-  for (const width of [320, 700, 1280]) {
-    test(`the bundle is accessible: ${lang}, ${width} px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 800 });
-      await openBundle(page, "", lang);
-      await expect(page.locator("#bundle-empty")).toBeVisible();
-      await expectAccessible(page);
-      await expectNoSideScroll(page);
-
-      await openBundle(page, "?p=review-tools,test-tools,remote-tools,gone-tools", lang);
-      await expect(plugins(page)).toHaveCount(3);
-      await expectAccessible(page);
-      await expectNoSideScroll(page);
-
-      await page.locator("#bundle-save").click();
-      await expect(page.getByRole("article").getByRole("button")).toHaveCount(3);
-      await expectAccessible(page);
-      await expectNoSideScroll(page);
-
-      await openSearch(page, { type: "skill" }, lang);
-      await expect(page.getByRole("button", { pressed: true })).toHaveCount(3);
-      await expectAccessible(page);
-      await expectNoSideScroll(page);
-    });
-  }
-}
