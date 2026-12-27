@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "linter": {
+      "command": "npx",
+      "args": ["-y", "@example/linter-mcp"],
+      "env": { "LINTER_TOKEN": "FIXTURE_SECRET_ENV" }
+    }
+  }
+}

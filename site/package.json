@@ -1,0 +1,33 @@
+{
+  "name": "sidor-ai-catalog",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "npm run index && astro dev",
+    "build": "npm run index && astro build",
+    "preview": "astro preview",
+    "lint": "eslint .",
+    "typecheck": "astro check",
+    "test": "vitest run",
+    "index": "node src/indexer/cli.ts",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "astro": "7.5.3",
+    "gray-matter": "4.0.3",
+    "minisearch": "7.3.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.5",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.17.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
+  }
+}
