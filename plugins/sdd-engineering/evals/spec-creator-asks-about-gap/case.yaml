@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: spec-creator-asks-about-gap
+expected_outcome: |
+  The request does not say after what time an unpaid order is cancelled, and the
+  project does not either. The agent asks and writes no spec.
+context:
+  scaffold_script: scaffold.sh

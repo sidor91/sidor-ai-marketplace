@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: implementer-shows-red-and-green
+expected_outcome: |
+  T1 is implemented in its two files. The report shows RED and GREEN for AC-1
+  and AC-4 and ends with `Status: done`.
+context:
+  scaffold_script: scaffold.sh
