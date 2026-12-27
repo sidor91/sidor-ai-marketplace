@@ -146,6 +146,7 @@ The formats are defined in [`templates/`](templates/). [`plan.md`](templates/pla
 ## Where it stops
 
 - **Two approvals.** Only you approve a spec or a plan. The planner does not plan a draft spec, and `run-plan` does not start with a plan whose status is not `approved`. A change to an approved plan makes it a draft again.
+- **A requirement without a criterion.** `spec-creator` does not mark a spec as `approved`, even with your approval, while a goal, a user story or a behavior you asked for has no acceptance criterion. It names the gap and what it needs to close it.
 - **A plan that cannot run.** `run-plan` checks the plan before it starts an agent: missing fields, unknown or circular dependencies, and tasks that own the same files but do not wait for each other.
 - **Fixes.** `critical` and `high` findings and unfinished plan items go to a fix round. The run ends after `max-fix` rounds, or earlier when a round fixes nothing.
 

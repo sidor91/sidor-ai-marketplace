@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: spec-creator-keeps-uncovered-spec-draft
+expected_outcome: |
+  The user approves a draft in which goal G-2 and story US-2, the gift message,
+  have no acceptance criterion. The agent keeps `Status: draft`, names the gap
+  and asks for what it needs to write the criterion.
+context:
+  scaffold_script: scaffold.sh
