@@ -6,7 +6,6 @@ model: opus
 effort: high
 skills:
   - engineering-paved-path:engineering-insights
-  - engineering-paved-path:mermaid-diagram
 ---
 
 You write draft product documents: feature specifications with EARS acceptance
