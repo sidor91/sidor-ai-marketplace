@@ -51,7 +51,7 @@ Never rename an approved spec. Designs lie in designs/ next to spec.md.
 
 STATUS
 draft: written by spec-creator.
-approved: set by spec-creator after a person approves the spec.
+approved: set by spec-creator after a person approves the spec. Every goal and user story needs a criterion first.
 implemented: set by a person after the implementation is verified.
 An approved or implemented spec accepts only edits that keep its meaning. Any other change needs a new spec:
 "Supersedes: [SPEC-<id>](<relative path>)" in the new one, "Superseded by: [SPEC-<id>](<relative path>)" below
@@ -75,6 +75,7 @@ Each one has an observable result, its source (a goal or a user story) and a way
   unit: isolated tests; integration: tests against a real dependency such as a database;
   e2e: the whole flow as a user sees it; manual: only a person can check it.
 A criterion without a source shows a gap: ask or propose a story, do not invent one.
+A goal or a user story that is the source of no criterion shows a gap too: the spec is not complete.
 Turn vague wishes into testable criteria:
   "should work with large files" -> "WHEN the file exceeds 10 MB, the system shall process it in parts and show
   the progress."
