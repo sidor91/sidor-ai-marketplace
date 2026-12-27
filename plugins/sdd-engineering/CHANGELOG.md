@@ -6,6 +6,12 @@
 
 - Ukrainian descriptions, keywords and example requests for the plugin catalog, in `metadata.catalog` of `plugin.json`. Claude Code does not read this field, so the plugin works as before.
 
+## 1.0.2 — 2026-12-27
+
+### Changed
+
+- `spec-creator` no longer loads the skill `mermaid-diagram`, because diagrams in a spec are optional. It reads about 11 % fewer input tokens in the measured case, with the same eval score: [cost measurement](https://github.com/sidor91/sidor-ai-marketplace/blob/main/docs/COST-BASELINE.md). It can still draw diagrams.
+
 ## 1.0.1 — 2026-12-27
 
 Documentation only. Agents, skills and hooks are the same as in `1.0.0`.

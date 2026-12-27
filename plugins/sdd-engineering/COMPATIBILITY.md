@@ -19,6 +19,7 @@ The minimum comes from the [changelog of Claude Code](https://github.com/anthrop
 | Version of the plugin | Claude Code | System | What ran |
 | --- | --- | --- | --- |
 | `1.0.0` | 2.1.333 | macOS | Installation, all eval cases, and the whole way from a request to the retro |
+| `1.0.2` | 2.1.333 | macOS | The eval cases of `spec-creator` and `implementation-planner` |
 | `1.0.0` | The latest at the time of the CI run | Linux | Validation, and the tests of the hooks and scripts. No agents |
 
 Windows was not tested.
