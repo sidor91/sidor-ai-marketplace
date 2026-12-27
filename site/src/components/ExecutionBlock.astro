@@ -1,0 +1,170 @@
+---
+import type { Messages } from "../i18n/index.ts";
+import type { HookRun, PluginExecution } from "../indexer/execution.ts";
+import CodeList from "./CodeList.astro";
+import Icon from "./Icon.astro";
+
+interface Props {
+  /** Without it, the plugin is from an external source and its files were not read. */
+  execution?: PluginExecution;
+  messages: Messages;
+}
+
+/** The events whose matcher is a name of a tool. Other events compare it with something else. */
+const TOOL_EVENTS = ["PreToolUse", "PostToolUse", "PostToolUseFailure", "PermissionRequest", "PermissionDenied"];
+
+const { execution, messages } = Astro.props;
+const text = messages.execution;
+const isEmpty =
+  execution !== undefined &&
+  Object.values(execution).every((found) => found === undefined || (Array.isArray(found) && found.length === 0));
+const hasOther =
+  execution !== undefined &&
+  (execution.statusLine !== undefined ||
+    [execution.modules, execution.lspServers, execution.monitors, execution.workflows, execution.executables].some(
+      ({ length }) => length > 0,
+    ));
+const isToolEvent = ({ event }: HookRun): boolean => TOOL_EVENTS.includes(event);
+---
+
+{/* Only facts from the files of the plugin, and only as text. The block does not judge them. */}
+<section id="execution" class="execution" aria-labelledby="execution-title">
+  <div class="execution-head">
+    <h2 id="execution-title">{text.title}</h2>
+    {
+      execution === undefined ? (
+        <>
+          <p class="execution-external">
+            <Icon name="external" size={18} />
+            <span>{messages.card.external}</span>
+          </p>
+          <p>{messages.plugin.external}</p>
+        </>
+      ) : (
+        <p>{isEmpty ? text.nothing : text.intro}</p>
+      )
+    }
+  </div>
+  {
+    execution && execution.hooks.length > 0 && (
+      <div class="execution-group">
+        <h3>{text.hooks}</h3>
+        <ul>
+          {execution.hooks.map((hook) => (
+            <li>
+              <p>
+                <strong>{hook.event}</strong>
+                {hook.matcher !== undefined && <>, {isToolEvent(hook) ? text.tool : text.matcher} <code class="code">{hook.matcher}</code></>}
+                {hook.matcher === undefined && isToolEvent(hook) && <>, {text.anyTool}</>}
+                {hook.condition !== undefined && <>, {text.onlyFor} <code class="code">{hook.condition}</code></>}
+              </p>
+              {hook.component !== undefined && <p>{text.afterStart} <strong>{hook.component}</strong></p>}
+              <p>
+                {hook.action.type === "command" && <>{text.command} <code class="code">{hook.action.command}</code></>}
+                {hook.action.type === "http" && <>{text.request} <code class="code">{hook.action.url}</code></>}
+                {hook.action.type === "mcp_tool" && (
+                  <>{text.mcpTool} <code class="code">{hook.action.tool}</code> {text.ofServer} <code class="code">{hook.action.server}</code></>
+                )}
+                {hook.action.type === "prompt" && text.prompt}
+                {hook.action.type === "agent" && text.agent}
+              </p>
+              {hook.headers.length > 0 && <p>{text.headers}: <CodeList values={hook.headers} /></p>}
+              {hook.env.length > 0 && <p>{text.variables}: <CodeList values={hook.env} /></p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+  {
+    execution && execution.servers.length > 0 && (
+      <div class="execution-group">
+        <h3>{text.servers}</h3>
+        <ul>
+          {execution.servers.map(({ name, start, env, headers, headersCommand }) => (
+            <li>
+              <p>
+                <strong>{name}</strong>, {"url" in start ? text.address : text.startsWith} <code class="code">{"url" in start ? start.url : start.command}</code>
+              </p>
+              {env.length > 0 && <p>{text.variables}: <CodeList values={env} /></p>}
+              {headers.length > 0 && <p>{text.headers}: <CodeList values={headers} /></p>}
+              {headersCommand !== undefined && <p>{text.headersCommand} <code class="code">{headersCommand}</code></p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+  {
+    execution && execution.shell.length > 0 && (
+      <div class="execution-group">
+        <h3>{text.shell}</h3>
+        <ul>
+          {execution.shell.flatMap(({ component, commands }) =>
+            commands.map((command) => (
+              <li>
+                <p><code class="code">{command}</code> {text.in} <strong>{component}</strong></p>
+              </li>
+            )),
+          )}
+        </ul>
+      </div>
+    )
+  }
+  {
+    execution && execution.allowedTools.length > 0 && (
+      <div class="execution-group">
+        <h3>{text.allowedTools}</h3>
+        <ul>
+          {execution.allowedTools.map(({ component, tools }) => (
+            <li>
+              <p><CodeList values={tools} /> {text.in} <strong>{component}</strong></p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+  {
+    execution && execution.agents.length > 0 && (
+      <div class="execution-group">
+        <h3>{text.agents}</h3>
+        <ul>
+          {execution.agents.map(({ name, tools, disallowed }) => (
+            <li>
+              <p><strong>{name}</strong>: {tools ? <CodeList values={tools} /> : text.allTools}</p>
+              {disallowed.length > 0 && <p>{text.disallowed}: <CodeList values={disallowed} /></p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+  {
+    execution && hasOther && (
+      <div class="execution-group">
+        <h3>{text.other}</h3>
+        <ul>
+          {execution.modules.map((file) => <li><p>{text.module} <code class="code">{file}</code></p></li>)}
+          {execution.lspServers.map(({ name, command, env }) => (
+            <li>
+              <p>{text.lspServer} <strong>{name}</strong>, {text.startsWith} <code class="code">{command}</code></p>
+              {env.length > 0 && <p>{text.variables}: <CodeList values={env} /></p>}
+            </li>
+          ))}
+          {execution.monitors.map(({ name, command, skill }) => (
+            <li>
+              <p>{text.monitor} <strong>{name}</strong>, {text.startsWith} <code class="code">{command}</code></p>
+              {skill !== undefined && <p>{text.afterStart} <strong>{skill}</strong></p>}
+            </li>
+          ))}
+          {execution.workflows.map((file) => <li><p>{text.workflow} <code class="code">{file}</code></p></li>)}
+          {execution.statusLine !== undefined && (
+            <li><p>{text.statusLine} <code class="code">{execution.statusLine}</code></p></li>
+          )}
+          {execution.executables.map((file) => <li><p>{text.executable} <code class="code">{file}</code></p></li>)}
+        </ul>
+      </div>
+    )
+  }
+</section>

@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "</code><img src=x onerror=\"(window.ran ??= []).push('server name')\"><script>(window.ran ??= []).push('server name script')</script>": {
+      "command": "node",
+      "args": [
+        "</code><img src=x onerror=\"(window.ran ??= []).push('argument')\"><script>(window.ran ??= []).push('argument script')</script>"
+      ],
+      "env": {
+        "</code><img src=x onerror=\"(window.ran ??= []).push('variable')\"><script>(window.ran ??= []).push('variable script')</script>": "x"
+      }
+    }
+  }
+}

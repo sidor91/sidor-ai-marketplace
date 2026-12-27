@@ -1,6 +1,7 @@
 import { fill, type Messages } from "../i18n/index.ts";
 import type { Artifact } from "../indexer/types.ts";
 import { installCommand, PLACES } from "../install.ts";
+import { pluginHref } from "../links.ts";
 import { connectCopy } from "./copy.ts";
 import { byId } from "./dom.ts";
 
@@ -9,12 +10,14 @@ import { byId } from "./dom.ts";
  * the panel, with the artifact whose card has opened it.
  */
 export function connectInstallPanel(
+  lang: string,
   messages: Messages,
   returnFocus: (artifact: Artifact) => void,
 ): { open(artifact: Artifact): void } {
   const panel = byId("install-panel");
   const title = byId("install-title");
   const whole = byId("install-whole");
+  const execution = byId<HTMLAnchorElement>("install-execution");
   const copying = connectCopy(panel.querySelector(".install") as HTMLElement);
   let opened: Artifact | undefined;
 
@@ -24,6 +27,7 @@ export function connectInstallPanel(
     title.textContent = fill(messages.install.title, { plugin });
     whole.hidden = type === "plugin";
     whole.textContent = type === "plugin" ? "" : fill(messages.install.whole[type], { name });
+    execution.href = `${pluginHref(lang, plugin)}#execution`;
     for (const place of PLACES) {
       const code = panel.querySelector(`[data-place=${place}] [data-step=install]`) as HTMLElement;
       code.textContent = installCommand(place, plugin, panel.dataset.marketplace as string);

@@ -1,0 +1,41 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "</code><img src=x onerror=\"(window.ran ??= []).push('matcher')\"><script>(window.ran ??= []).push('matcher script')</script>",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "</code><img src=x onerror=\"(window.ran ??= []).push('hook command')\"><script>(window.ran ??= []).push('hook command script')</script>",
+            "if": "</code><img src=x onerror=\"(window.ran ??= []).push('condition')\"><script>(window.ran ??= []).push('condition script')</script>"
+          },
+          {
+            "type": "command",
+            "command": "echo \u202egnp.exe"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo any tool"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo start"
+          }
+        ]
+      }
+    ]
+  }
+}

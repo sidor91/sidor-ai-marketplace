@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { publicDir, root } from "astro:config/server";
 import { type PluginDetails, readDetails } from "./indexer/details.ts";
+import { type PluginExecution, readExecutions } from "./indexer/execution.ts";
 import { type Readme, readReadmes } from "./indexer/readme.ts";
 import type { ArtifactType, CatalogIndex } from "./indexer/types.ts";
 import type { Facets } from "./search/url-state.ts";
@@ -17,6 +18,11 @@ export function readCatalog(): CatalogIndex {
 /** Plugin data that `index.json` does not have. Reads the same marketplace as `npm run index`. */
 export function readPluginDetails(): Map<string, PluginDetails> {
   return readDetails(catalogRoot());
+}
+
+/** What each plugin of this repository runs. Reads the same marketplace as `npm run index`. */
+export function readPluginExecutions(): Map<string, PluginExecution> {
+  return readExecutions(catalogRoot());
 }
 
 /** READMEs of the plugins as HTML. Reads the same marketplace as `npm run index`. */

@@ -106,7 +106,7 @@ test("a version without a changelog has no link, and without a version there is 
 
 test("an external plugin explains why it has no components", async ({ page }) => {
   await openPlugin(page, "remote-tools");
-  await expect(page.getByRole("heading", { name: "Зовнішнє джерело, вміст не проаналізовано" })).toBeVisible();
+  await expect(page.locator("#execution")).toContainText("Зовнішнє джерело, вміст не проаналізовано");
   await expect(page.getByText("каталог його не завантажує")).toBeVisible();
   await expect(fact(page, "Джерело").getByRole("link", { name: "example/remote-tools" })).toHaveAttribute(
     "href",

@@ -25,6 +25,7 @@ const { repo, marketplace, messages } = Astro.props;
     <div class="install-about">
       <h2 id="install-title"></h2>
       <p id="install-whole"></p>
+      <a id="install-execution" class="link">{messages.execution.title}</a>
     </div>
     <InstallBlock {repo} {marketplace} {messages} />
     <button id="close-install" type="button" class="btn btn-plain" aria-label={messages.install.close}>

@@ -1,6 +1,7 @@
 ---
-import { readCatalog, readPluginDetails, readPluginReadmes } from "../../../catalog.ts";
+import { readCatalog, readPluginDetails, readPluginExecutions, readPluginReadmes } from "../../../catalog.ts";
 import ComponentList from "../../../components/ComponentList.astro";
+import ExecutionBlock from "../../../components/ExecutionBlock.astro";
 import Icon from "../../../components/Icon.astro";
 import InstallBlock from "../../../components/InstallBlock.astro";
 import Layout from "../../../components/Layout.astro";
@@ -13,6 +14,7 @@ export function getStaticPaths() {
   const { artifacts, commit, marketplace } = readCatalog();
   const details = readPluginDetails();
   const readmes = readPluginReadmes();
+  const executions = readPluginExecutions();
   return artifacts
     .filter(({ type }) => type === "plugin")
     .flatMap((plugin) => {
@@ -20,12 +22,12 @@ export function getStaticPaths() {
       if (!own) throw new Error(`index.json is out of date: run "npm run index" with the same CATALOG_ROOT (no plugin "${plugin.name}")`);
       const components = artifacts.filter((artifact) => artifact.plugin === plugin.name && artifact !== plugin);
       const readme = readmes.get(plugin.name)?.html;
-      const props = { plugin, components, details: own, readme, commit, marketplace };
+      const props = { plugin, components, details: own, execution: executions.get(plugin.name), readme, commit, marketplace };
       return Object.keys(LANGUAGES).map((lang) => ({ params: { lang, plugin: plugin.name }, props }));
     });
 }
 
-const { plugin, components, details, readme, commit, marketplace } = Astro.props;
+const { plugin, components, details, execution, readme, commit, marketplace } = Astro.props;
 const { repo } = marketplace;
 const lang = Astro.params.lang as Lang;
 const messages = messagesFor(lang);
@@ -43,6 +45,7 @@ const updated =
 
 const sections = [
   { id: "install", title: messages.install.region },
+  { id: "execution", title: messages.execution.title },
   ...(examples.length > 0 ? [{ id: "examples", title: text.examples }] : []),
   ...(source ? [] : [{ id: "components", title: text.components }]),
   ...(readme === undefined ? [] : [{ id: README_ID, title: text.readme }]),
@@ -142,14 +145,7 @@ const hasContents = !source;
           <h2>{messages.install.region}</h2>
           <InstallBlock {repo} marketplace={marketplace.name} plugin={plugin.name} {messages} />
         </section>
-        {
-          source && (
-            <section class="external">
-              <h2><Icon name="external" size={18} />{messages.card.external}</h2>
-              <p>{text.external}</p>
-            </section>
-          )
-        }
+        <ExecutionBlock {execution} {messages} />
         {
           examples.length > 0 && (
             <section id="examples">

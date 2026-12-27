@@ -219,10 +219,18 @@ summary::-webkit-details-marker { display: none; }
 .plugin-sections { display: flex; flex-direction: column; gap: 40px; }
 #install { display: flex; flex-direction: column; gap: 14px; }
 .plugin-sections section { scroll-margin-top: 16px; }
-.external { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px; background: var(--surface); border: 2px solid var(--ink); border-radius: var(--radius-card); }
-.external h2 { display: flex; gap: 8px; }
-.external .icon { margin-top: 5px; }
-.external p { max-width: 70ch; }
+/* What the plugin runs: the only section with a heavy border. */
+.execution { background: var(--surface); border: 2px solid var(--ink); border-radius: var(--radius-card); }
+.execution-head { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px; }
+.execution-head p { max-width: 90ch; }
+.execution-external { display: flex; gap: 8px; }
+.execution-external .icon { margin-top: 2px; }
+.execution-group { display: flex; flex-wrap: wrap; gap: 6px 24px; padding: 14px 20px; border-top: 1px solid var(--line); }
+.execution-group h3 { flex: 1 1 200px; font-size: 15px; line-height: 22px; font-weight: 650; }
+.execution-group ul { flex: 999 1 380px; display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 0; padding: 0; line-height: 24px; list-style: none; }
+.execution-group li { display: flex; flex-direction: column; gap: 4px; }
+.execution-group strong { font-weight: 600; }
+.execution-group .code { white-space: pre-wrap; box-decoration-break: clone; }
 .examples { margin: 10px 0 0; padding-left: 22px; font-size: 16px; line-height: 26px; }
 #components { display: flex; flex-direction: column; gap: 18px; }
 .component-group { display: flex; flex-direction: column; gap: 8px; }
@@ -284,6 +292,7 @@ summary::-webkit-details-marker { display: none; }
   .command-text { order: 3; flex-basis: 100%; }
   .command-label { flex: 1 1 110px; }
   .install-panel .install { flex-basis: 100%; }
+  .execution-group ul { flex-basis: 100%; }
   .chip-query { border-radius: 22px; }
   .field { height: 52px; padding: 0 4px 0 38px; font-size: 16px; }
   .field::-webkit-search-cancel-button { display: none; }

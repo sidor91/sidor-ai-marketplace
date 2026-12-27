@@ -50,7 +50,7 @@ export function startSearchPage(): void {
   const skeleton = [...page.results.childNodes];
   const filters = connectFilters(byId<HTMLFormElement>("filters"), messages, onFilter);
   const dialog = connectDialog(page.openFilters, clearFilters);
-  const installPanel = connectInstallPanel(messages, ({ id }) => {
+  const installPanel = connectInstallPanel(lang, messages, ({ id }) => {
     // The list may have changed since the panel was opened.
     const card = page.results.querySelector(`[data-id="${CSS.escape(id)}"]`);
     (card?.querySelector("button") ?? page.heading).focus();

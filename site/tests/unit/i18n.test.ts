@@ -14,6 +14,10 @@ describe("messages", () => {
     expect(places(en)).toEqual(places(uk));
   });
 
+  it("do not judge plugins", () => {
+    expect(JSON.stringify([uk, en])).not.toMatch(/безпечн|небезпек|перевірен|\bsafe|secure|verified|trusted/i);
+  });
+
   it("take values as they are", () => {
     expect(fill("{a}: {b} {c}", { a: "$&{b}", b: 0 })).toBe("$&{b}: 0 {c}");
   });

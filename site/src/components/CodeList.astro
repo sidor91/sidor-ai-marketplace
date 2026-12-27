@@ -1,0 +1,9 @@
+---
+interface Props {
+  values: string[];
+}
+
+const { values } = Astro.props;
+---
+
+{values.map((value, i) => <Fragment>{i > 0 && ", "}<code class="code">{value}</code></Fragment>)}
