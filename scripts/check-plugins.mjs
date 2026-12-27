@@ -1,6 +1,8 @@
 // Repository rules that `claude plugin validate` does not check.
 // Usage: node scripts/check-plugins.mjs [marketplace-root]
+// Needs Ruby: its standard library has the YAML parser that Node.js lacks.
 
+import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,10 +16,29 @@ const LEFTOVERS = /devdigest|dev-digest|reviewer-core|repo-intel|\.claude\/skill
 const MAY_NAME_THE_SOURCE = ['THIRD_PARTY_NOTICES.md', 'CHANGELOG.md'];
 const SIBLING_PLUGIN = /^\.\.\/[a-z0-9-]+\/?$/;
 const PATH_TOKEN = /[\w.@~$*{}/\\%+-]+/g;
+const EVAL_RESULTS = /(^|\/)evals\/results\//;
+
+/** Reads a JSON array of YAML texts, prints a JSON array with `{ line, message }` or null for each. */
+const YAML_PARSER = `
+  results = JSON.parse(STDIN.read).map do |text|
+    begin
+      Psych.parse_stream(text)
+      nil
+    rescue Psych::SyntaxError => error
+      { line: error.line, message: [error.problem, error.context].compact.join(' ') }
+    end
+  end
+  puts JSON.generate(results)
+`;
 
 /** Returns one message per problem; paths in the messages are relative to `root`. */
 export function checkMarketplace(root) {
-  return [...checkCatalog(root), ...pluginFolders(root).flatMap((folder) => checkPlugin(root, folder))];
+  const folders = pluginFolders(root);
+  return [
+    ...checkCatalog(root),
+    ...folders.flatMap((folder) => checkPlugin(root, folder)),
+    ...checkYaml(root, folders),
+  ];
 }
 
 function checkCatalog(root) {
@@ -124,6 +145,47 @@ function checkLeftovers(path, file, lines) {
   const inName = file.match(LEFTOVERS);
   if (inName) problems.push(`${path}: "${inName[0]}" in the path is a leftover from the source project`);
   return problems;
+}
+
+/** Checks all plugins at once, so that Ruby starts only one time. */
+function checkYaml(root, folders) {
+  const problems = [];
+  const sources = [];
+  for (const folder of folders) {
+    for (const file of listFiles(root, folder)) {
+      if (!/\.(md|ya?ml)$/.test(file) || EVAL_RESULTS.test(file)) continue;
+      const path = `${folder}/${file}`;
+      const lines = readFileSync(resolve(root, path), 'utf8').split(/\r?\n/);
+      if (!file.endsWith('.md')) {
+        sources.push({ path, lines, linesBefore: 0 });
+      } else if (isFence(lines[0])) {
+        const end = lines.findIndex((line, index) => index > 0 && isFence(line));
+        if (end === -1) problems.push(`${path}:1: the frontmatter has no closing ---`);
+        else sources.push({ path, lines: lines.slice(1, end), linesBefore: 1 });
+      }
+    }
+  }
+  if (sources.length === 0) return problems;
+
+  const { results, problem } = parseYaml(sources.map(({ lines }) => lines.join('\n')));
+  if (problem) return [...problems, problem];
+  results.forEach((error, index) => {
+    const { path, linesBefore } = sources[index];
+    if (error) problems.push(`${path}:${linesBefore + error.line}: invalid YAML: ${error.message}`);
+  });
+  return problems;
+}
+
+function isFence(line) {
+  return /^---\s*$/.test(line);
+}
+
+function parseYaml(texts) {
+  const args = ['-EUTF-8:UTF-8', '-rjson', '-rpsych', '-e', YAML_PARSER];
+  const run = spawnSync('ruby', args, { input: JSON.stringify(texts), encoding: 'utf8' });
+  if (run.error?.code === 'ENOENT') return { problem: 'YAML was not checked: install Ruby and run the check again' };
+  if (run.error || run.status !== 0) return { problem: `YAML was not checked: ${run.error?.message ?? run.stderr}` };
+  return { results: JSON.parse(run.stdout) };
 }
 
 /** Files of a plugin, relative to its folder, with forward slashes. */

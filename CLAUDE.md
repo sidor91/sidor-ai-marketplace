@@ -71,4 +71,4 @@ node scripts/check-plugins.mjs
 
 CI is stricter than `claude plugin validate`: it fails on every warning except an empty catalog.
 
-`scripts/check-plugins.mjs` covers what the validator misses; the rules are in the script. After changing it, run `node --test scripts/check-plugins.test.mjs`.
+`scripts/check-plugins.mjs` covers what the validator misses, such as invalid YAML in frontmatter and `.yaml` files; the rules are in the script. It needs Ruby for its YAML parser. After changing it, run `node --test scripts/check-plugins.test.mjs`.
