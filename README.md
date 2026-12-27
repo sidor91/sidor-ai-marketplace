@@ -18,6 +18,6 @@ claude plugin marketplace add sidor91/sidor-ai-marketplace
 4. Validate the marketplace and the plugin:
 
 ```bash
-claude plugin validate . --strict
-claude plugin validate ./plugins/<plugin-name> --strict
+claude plugin validate .
+claude plugin validate ./plugins/<plugin-name>
 ```

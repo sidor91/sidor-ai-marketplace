@@ -1,0 +1,43 @@
+name: Validate marketplace
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install -g @anthropic-ai/claude-code
+      # --strict also rejects a missing "version" (omitted on purpose) and an empty
+      # catalog, so read the report and fail on every other error or warning.
+      - name: Validate marketplace and plugins
+        run: |
+          shopt -s nullglob
+          failed=0
+          for target in . plugins/*/; do
+            report=$(claude plugin validate "$target" --strict --json || true)
+            if [ -z "$report" ]; then
+              echo "$target: the validator returned no report"
+              failed=1
+              continue
+            fi
+            problems=$(jq -r '
+              [.manifest, .contents[]]
+              | .[] | .file as $file | (.errors + .warnings)[]
+              | select(.message | test("^(No version specified|Marketplace has no plugins defined)") | not)
+              | "\($file): \(.path): \(.message)"' <<<"$report")
+            if [ -n "$problems" ]; then
+              echo "$problems"
+              failed=1
+            fi
+          done
+          exit "$failed"
