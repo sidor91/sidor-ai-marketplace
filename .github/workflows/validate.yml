@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: 24
       - name: Test the repository checks
-        run: node --test scripts/check-plugins.test.mjs
+        run: node --test scripts/*.test.mjs
       - name: Check repository rules
         run: node scripts/check-plugins.mjs
       - name: Test the plugin hooks

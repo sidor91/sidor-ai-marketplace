@@ -112,5 +112,8 @@ On 2026-12-27 with Claude Code 2.1.333 on macOS, in temporary profiles:
 | Back to the latest channel, for the user | `1.1.0` enabled |
 | Adding the pinned channel without removing the latest one | Refused by Claude Code |
 | Installation from GitHub, pinned to `sdd-engineering--v1.0.0` | `1.0.0` and its three dependencies enabled |
+| From GitHub, for a project: `marketplace update` alone | Stays at `1.0.0` |
+| Then `plugin update` | `1.0.1` |
+| Return from the published `1.0.1` to `1.0.0` | `1.0.0` and its three dependencies enabled |
 
-The version `1.1.0` existed only in a local copy of the repository and differed only in its number. Not tested yet: a return from a published version, and the work of the agents after it.
+The version `1.1.0` existed only in a local copy of the repository and differed only in its number. Not tested yet: the work of the agents after a return.
