@@ -41,6 +41,6 @@ Start a new session afterwards. To go back to an earlier version, see [Return to
 | [docs/PLUGIN-GUIDELINES.md](docs/PLUGIN-GUIDELINES.md) | Rules for the files of a plugin: layout, manifest, dependencies, paths |
 | [docs/RELEASES.md](docs/RELEASES.md) | Versions, tags, updates, channels and the return to an earlier version |
 | [docs/SECURITY.md](docs/SECURITY.md) | Report a problem, rules for secrets and permissions, what to do after an unsafe release |
-| [docs/COST-BASELINE.md](docs/COST-BASELINE.md) | How the cost of the `sdd-engineering` workflow is measured. Not measured yet |
+| [docs/COST-BASELINE.md](docs/COST-BASELINE.md) | What the `sdd-engineering` workflow costs, and how it is measured |
 
 Every plugin has its own [semantic version](https://semver.org) and `CHANGELOG.md`.
