@@ -78,6 +78,7 @@ export function parseEvents(events: JsonObject, path: string): HookGroup[] {
       const field = `hooks.${event}[${i}]`;
       const group = expectObject(value, path, field);
       if (!Array.isArray(group.hooks)) throw new IndexError(path, `${field}.hooks must be a list`);
+      expectKnown(group, ["matcher", "hooks"], path, field);
       const matcher = group.matcher === "" ? undefined : optionalText(group.matcher, path, `${field}.matcher`);
       return {
         event,

@@ -390,6 +390,7 @@ describe("readExecutions", () => {
     ["a new kind of component", { daemons: {} }, {}, /plugin\.json: plugin\.json: the catalog does not know the field "daemons"/],
     ["a new experimental component", { experimental: { daemons: {} } }, {}, /experimental: .*"daemons"/],
     ["a new type of hook", { hooks: hook({ type: "wasm" }) }, {}, /hooks\.Stop: .*hook type "wasm"/],
+    ["a new field next to the matcher", { hooks: { Stop: [{ run: "x", hooks: [] }] } }, {}, /hooks\.Stop\[0\]: .*field "run"/],
     ["a hook without a type", { hooks: hook({ command: "x" }) }, {}, /hook type undefined/],
     ["a new field of a hook", { hooks: hook({ ...command, before: "y" }) }, {}, /hooks\.Stop: .*"before"/],
     ["a hook without its command", { hooks: hook({ type: "command" }) }, {}, /hooks\.Stop\.command is required/],
