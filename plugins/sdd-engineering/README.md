@@ -17,7 +17,7 @@ This installs four plugins: this one and the three it depends on.
 | [`research-tools`](https://github.com/sidor91/sidor-ai-marketplace/tree/main/plugins/research-tools) | Agent `researcher`, for facts the spec needs |
 | [`architecture-review`](https://github.com/sidor91/sidor-ai-marketplace/tree/main/plugins/architecture-review) | Agent `architecture-reviewer` |
 
-You also need:
+You also need ([versions](COMPATIBILITY.md)):
 
 - a **Git repository** with at least one commit;
 - **Node.js** in `PATH`, for the hooks and for `workflow-retro deep`;
@@ -190,7 +190,7 @@ claude plugin marketplace update sidor-ai
 claude plugin update sdd-engineering@sidor-ai
 ```
 
-Start a new session afterwards. [CHANGELOG.md](CHANGELOG.md) lists the changes; a new major version includes migration steps.
+Start a new session afterwards. [CHANGELOG.md](CHANGELOG.md) lists the changes; a new major version includes migration steps. To go back to an earlier version, see [Return to an earlier version](https://github.com/sidor91/sidor-ai-marketplace/blob/main/docs/RELEASES.md#return-to-an-earlier-version).
 
 ```bash
 claude plugin uninstall sdd-engineering@sidor-ai --prune

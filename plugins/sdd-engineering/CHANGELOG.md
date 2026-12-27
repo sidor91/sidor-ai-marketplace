@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1 — 2026-12-27
+
+Documentation only. Agents, skills and hooks are the same as in `1.0.0`.
+
+### Added
+
+- [COMPATIBILITY.md](COMPATIBILITY.md): required versions of Claude Code, Node.js and Git, and what was tested.
+
 ## 1.0.0 — 2026-12-27
 
 First stable version. An update from `0.1.0` needs no changes in your project.
