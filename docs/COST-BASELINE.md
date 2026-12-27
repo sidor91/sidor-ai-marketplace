@@ -27,23 +27,32 @@ They are two separate runs, not one conversation. No case covers writing the spe
 Run from the repository root:
 
 ```bash
-claude plugin eval . --eval-dir plugins/sdd-engineering/evals --case spec-creator-asks-about-gap --ablation none --runs 5 --max-cost-usd 10 --model sonnet --judge-model sonnet --scaffold --allow-tools Write Edit Bash --no-publish
+claude plugin eval . --eval-dir plugins/sdd-engineering/evals --case spec-creator-asks-about-gap --ablation none --runs 5 -j 3 --max-cost-usd 3 --model sonnet --judge-model sonnet --scaffold --allow-tools Write Edit Bash --no-publish --keep-temp --output-dir <folder>
 ```
 
 ```bash
-claude plugin eval . --eval-dir plugins/sdd-engineering/evals --case planner-follows-contract --ablation none --runs 5 --max-cost-usd 10 --model sonnet --judge-model sonnet --scaffold --allow-tools Write Edit Bash --no-publish
+claude plugin eval . --eval-dir plugins/sdd-engineering/evals --case planner-follows-contract --ablation none --runs 5 -j 3 --max-cost-usd 6 --model sonnet --judge-model sonnet --scaffold --allow-tools Write Edit Bash --no-publish --keep-temp --output-dir <folder>
 ```
 
-`--model` sets the model of the main session. The agents keep their own: `spec-creator` and `implementation-planner` use Opus.
+Then count, before the temporary folders of the runs are deleted:
 
-`--max-cost-usd` stops a series that gets too expensive. A stopped series is not a result.
+```bash
+node scripts/eval-usage.mjs <folder>/aggregate-result.json
+```
+
+- `--model` sets the model of the main session. The agents keep their own: `spec-creator` and `implementation-planner` use Opus.
+- `--max-cost-usd` stops a series that gets too expensive. A stopped series is not a result.
+- Both commands may run at the same time, so up to six runs are in progress. Every series has to use the same number, because it can influence the duration.
 
 ### Where the numbers come from
 
 | Metric | Source |
 | --- | --- |
-| Cost, duration, turns, score | `aggregate-result.json` of the eval: `costUsd`, `durationSeconds`, `turns` and `score` of each run. The cost of the judge is separate, in `judgeCostUsd`, and is not part of the baseline |
-| Input, output and cache tokens; API calls and tool calls | Not in this report. The source has to be chosen and written here before the first run. Without a source the cell says `no data` |
+| Cost | `costUsd` of the run in `aggregate-result.json`, minus `judgeCostUsd`: the first one includes the judge, which is not part of the workflow. It is an estimate at list prices, not a bill |
+| Duration, score | `durationSeconds` and `score` of the run in the same file |
+| Tokens, API calls, tool calls | The session of the run, which `--keep-temp` keeps, with the sessions of its subagents. `scripts/eval-usage.mjs` counts them and stops if the tokens differ from the totals of the CLI |
+
+The format of a session is not documented and may change with Claude Code, so the version is part of the result.
 
 ## Quality gate
 
@@ -65,10 +74,10 @@ If the difference is within the spread, the result is "no measurable effect", an
 | Claude Code | |
 | Models: main session, agents, judge | |
 
-| Case | Runs | Median cost | Lowest to highest | Median duration | Turns | Tokens: input / output / cache | API calls / tool calls | Pass rate | Critical errors |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `spec-creator-asks-about-gap` | | | | | | | | | |
-| `planner-follows-contract` | | | | | | | | | |
+| Case | Runs | Cost | Duration | Input tokens | Output tokens | Cache write | Cache read | API calls | Tool calls | Full score | Critical errors |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `spec-creator-asks-about-gap` | | | | | | | | | | | |
+| `planner-follows-contract` | | | | | | | | | | | |
 
 ## Change to test
 

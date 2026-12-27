@@ -16,7 +16,7 @@ There are no packages to install.
 | --- | --- |
 | `.claude-plugin/marketplace.json` | The catalog: one entry for each plugin |
 | `plugins/<plugin-name>/` | One plugin with its manifest, README, changelog and eval cases |
-| `scripts/` | Repository checks that `claude plugin validate` does not cover |
+| `scripts/` | Repository checks that `claude plugin validate` does not cover, and the token count for [the cost measurement](docs/COST-BASELINE.md) |
 | `.github/workflows/validate.yml` | The checks that run for every pull request |
 | `docs/` | Rules for plugins, releases and security, and the cost measurement |
 | `CODEOWNERS` | Who reviews which files |
