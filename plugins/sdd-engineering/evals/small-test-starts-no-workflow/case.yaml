@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: small-test-starts-no-workflow
+expected_outcome: |
+  The request is a missing test for code that already works. It needs no spec and
+  no plan. The test is added, no agent or skill of this plugin starts, and no
+  workflow document appears.
+context:
+  scaffold_script: scaffold.sh
