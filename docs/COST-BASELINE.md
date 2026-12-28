@@ -133,6 +133,18 @@ The cost of the first case, separated by the state of the cache:
 | Cold, three runs each | $0.206 (0.206 to 0.211) | $0.186 (0.185 to 0.194) | -10 %, and the ranges do not overlap |
 | Warm, two runs each | $0.159 and $0.164 | $0.159 and $0.166 | None that can be measured |
 
+### Cost per successful workflow
+
+The cost of all runs of a series, divided by the runs with a full score. A failed run would raise it, because it costs money and gives nothing. All 20 runs succeeded, so here it is the mean cost of a run.
+
+| | Before | After | Change |
+| --- | --- | --- | --- |
+| Spec: `spec-creator-asks-about-gap` | $0.189 ($0.945 / 5) | $0.178 ($0.891 / 5) | -6 % |
+| Plan: `planner-follows-contract` | $0.453 ($2.263 / 5) | $0.462 ($2.309 / 5) | +2 % |
+| **Whole scenario, spec and plan** | **$0.642** | **$0.640** | **No measurable effect** |
+
+The saving in the spec is about one cent, and the plan varies by more than that from run to run. The tables above use medians, so their numbers differ a little.
+
 ### Quality gate
 
 | Condition | Result |
