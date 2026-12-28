@@ -4,7 +4,7 @@
 
 ### Added
 
-- An eval case for a request that needs no workflow: a missing test is added, and no agent, skill or document of this plugin appears. The plugin works as before.
+- Two eval cases for requests that need no workflow: a missing test, and an agreed rule for an existing document. No agent, skill or document of this plugin may appear. The plugin works as before.
 
 ## 1.2.0 — 2026-12-27
 
