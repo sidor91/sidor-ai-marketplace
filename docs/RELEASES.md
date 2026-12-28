@@ -123,3 +123,23 @@ On 2026-12-27 with Claude Code 2.1.333 on macOS, in temporary profiles:
 In the first and the third row, `1.1.0` was a test version: it existed only in a local copy of the repository and differed only in its number. The rows that name GitHub or a published version used the real releases. To start on `1.0.0` after `1.1.0` was out, the local copy of the catalog was set back to the tag `sdd-engineering--v1.0.0`.
 
 The smoke eval ran on the pinned catalog of the profile. The installed files are the same as in that catalog. Without the plugin, `spec-creator-asks-about-gap` scores 0.33, but `run-plan-refuses-draft` also scores 1.00. So only the first of them shows that the plugin works; the second shows that nothing starts by mistake. The other agents were not run after a return.
+
+## The whole way in an existing project
+
+On 2026-12-28 with Claude Code 2.1.333 on macOS, in a copy of an existing NestJS project that had no agents or skills of its own, no `AGENTS.md` and no tests. The plugins came from GitHub, with `--scope project`. The task: an endpoint that returns one post by its id.
+
+| Step | Result |
+| --- | --- |
+| Installation of `1.0.0`, pinned, then of `1.2.1` from the latest channel | Each time enabled with its three dependencies, no errors |
+| `spec-creator` | Asked two questions before it wrote. After the answers it asked for a new approval, because the text had changed |
+| `implementation-planner` | Three tasks with the commands of the project. It saw that the global validator turns `007` into `7` before a check of the id could refuse it |
+| `run-plan` | `PASS`, no fix round. Three implementers and `architecture-reviewer` finished, but `plan-verifier` could not run its commands |
+| `plan-verifier`, started again with these commands allowed | All items `Verified` |
+| `workflow-retro deep` | A ledger with four proposals, two of them for this plugin |
+| Repeated by hand | 18 unit tests, 21 end-to-end tests, types and build pass. No file outside the plan changed, nothing was committed |
+| Removal | The profile of the user is as it was before |
+
+A person approved the spec and the plan. The cost at list prices was about $3.70, of which the planner took about $1.20.
+
+- **Permissions:** the run had nobody to ask, and `plan-verifier` combined `npm test` with shell syntax that the list of allowed commands did not cover. `run-plan` still says `PASS` in that case and lists the open checks under `Needs a person`. Read that section before you trust the result.
+- **Not checked:** `researcher` was available, but nothing asked for it. The application was not started, so nobody looked at its API page.
