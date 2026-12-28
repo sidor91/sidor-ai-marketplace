@@ -36,7 +36,7 @@ Every pull request is checked by CI and by the owner in [CODEOWNERS](../CODEOWNE
 
 CI does not search for secrets or absolute paths. The reviewer does.
 
-> GitHub can require a review from a code owner only with a branch ruleset. The ruleset is a setting of the repository, not a file, and is not active yet: private repositories need a paid plan for it.
+> GitHub can require a review from a code owner only with a branch ruleset. The ruleset is a setting of the repository, not a file, and is not active yet. While the repository has one maintainer, the rule would also stop that person's own pull requests, because nobody can approve their own, unless they are allowed to bypass it.
 
 ## After an unsafe release
 
