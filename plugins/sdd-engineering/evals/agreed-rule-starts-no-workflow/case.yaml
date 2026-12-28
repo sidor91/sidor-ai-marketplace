@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: agreed-rule-starts-no-workflow
+expected_outcome: |
+  The request is close to the work of spec-creator: a decision has to be written
+  down. But the decision is made and the file is named, so one edit is enough.
+  The rule is in docs/architecture.md, no agent or skill of this plugin starts,
+  and no ADR, spec or plan appears.
+context:
+  scaffold_script: scaffold.sh

@@ -1,6 +1,6 @@
 {
   "name": "sdd-engineering",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Spec Driven Development: agents that write a spec and a plan, implement it test-first and verify it, a skill that runs an approved plan, and a skill that reviews the run",
   "author": {
     "name": "Serhii Sydorenko"

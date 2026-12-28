@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 — 2026-12-28
+
+### Added
+
+- Two eval cases for requests that need no workflow: a missing test, and an agreed rule for an existing document. No agent, skill or document of this plugin may appear. The plugin works as before.
+
 ## 1.2.0 — 2026-12-27
 
 ### Added
